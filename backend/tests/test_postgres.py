@@ -138,3 +138,26 @@ def test_runtime_role_cannot_change_schema_or_evidence(store):
         with pytest.raises(psycopg.errors.InsufficientPrivilege):
             with conn.transaction():
                 conn.execute("DELETE FROM evidence_sources WHERE id='KB0001'")
+
+
+def test_concurrent_budget_is_global_and_survives_session_rollback(store):
+    from datetime import date, timedelta
+    day = (date(2100,1,1) + timedelta(days=uuid4().int % 100000)).isoformat()
+    try:
+        with ThreadPoolExecutor(max_workers=5) as pool:
+            results = list(pool.map(lambda _: store.reserve_classification_tokens(day, 30, 100), range(8)))
+        assert sum(results) == 3
+        sid = str(uuid4())
+        store.save('sessions', {'id':sid, 'session_id':sid})
+        def broken():
+            assert store.reserve_classification_tokens(day, 10, 100)
+            raise ValueError('API attempt already made')
+        with pytest.raises(ValueError):
+            store.atomic(sid, 'budget-rollback', {}, broken)
+        assert store.reserve_classification_tokens(day, 1, 100) is False
+        with store.connection() as conn, conn.transaction():
+            conn.execute('SET LOCAL ROLE ticket_api')
+            assert conn.execute('SELECT reserved_tokens FROM classification_budgets WHERE day=%s', (day,)).fetchone()[0] == 100
+    finally:
+        with store.connection() as conn:
+            conn.execute('DELETE FROM classification_budgets WHERE day=%s', (day,))

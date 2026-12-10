@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input, Textarea } from "@/components/ui/input";
+import { ClassificationReview } from "@/components/classification-review";
 import {
   api,
   ApiError,
@@ -990,6 +991,59 @@ export default function Home() {
                                 </p>
                               </div>
                             </div>
+                            <div className="mt-4 rounded-md bg-muted p-3 text-sm">
+                              <p className="font-medium">
+                                {analysis.classification.requires_review ===
+                                false
+                                  ? "Supported local prediction — analyst confirmation available"
+                                  : "Classification needs analyst review"}
+                              </p>
+                              <p className="mt-1 text-xs text-muted-foreground">
+                                {analysis.classification.route === "openai"
+                                  ? "OpenAI classification"
+                                  : analysis.classification.route === "local"
+                                    ? "Local text classifier"
+                                    : "Retrieved evidence"}
+                                {" · "}
+                                {analysis.classification.basis}
+                              </p>
+                              {analysis.classification.evidence_ids?.length ? (
+                                <p className="mt-1 text-xs">
+                                  Supporting sources:{" "}
+                                  {analysis.classification.evidence_ids.join(
+                                    ", ",
+                                  )}
+                                </p>
+                              ) : null}
+                              {analysis.classification.ticket_excerpt && (
+                                <p className="mt-1 text-xs">
+                                  Ticket evidence: “
+                                  {analysis.classification.ticket_excerpt}”
+                                </p>
+                              )}
+                              {analysis.classification.routing_reason ===
+                                "budget_exhausted" && (
+                                <p className="mt-1 text-xs">
+                                  AI review budget reached. Please review the
+                                  local suggestion.
+                                </p>
+                              )}
+                              {analysis.classification.routing_reason?.startsWith(
+                                "provider_",
+                              ) && (
+                                <p className="mt-1 text-xs">
+                                  AI classification could not be validated.
+                                  Please review the local suggestion.
+                                </p>
+                              )}
+                            </div>
+                            {token && (
+                              <ClassificationReview
+                                key={analysis.id}
+                                analysis={analysis}
+                                token={token}
+                              />
+                            )}
                             {feedbackControls(
                               "classification",
                               "classification",

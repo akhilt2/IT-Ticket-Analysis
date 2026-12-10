@@ -57,6 +57,7 @@ class MemoryStore:
         self.rows = {table: {} for table in TABLES}
         self.sources = demo_sources() if sources is None else sources
         self.responses = {}
+        self.classification_budgets = {}
         self.lock = threading.RLock()
 
     def save(self, table, row):
@@ -66,6 +67,18 @@ class MemoryStore:
 
     def ready(self):
         return bool(self.sources)
+
+    def training_sources(self, now):
+        return [copy.deepcopy(s) for s in self.sources if s['source_type'] == 'ticket'
+                and s.get('status', '').lower() == 'resolved' and eligible(s, {}, now)]
+
+    def reserve_classification_tokens(self, day, amount, limit):
+        with self.lock:
+            used = self.classification_budgets.get(day, 0)
+            if amount <= 0 or used + amount > limit:
+                return False
+            self.classification_budgets[day] = used + amount
+            return True
 
     def get(self, table, row_id):
         with self.lock:
@@ -110,6 +123,7 @@ class PostgresStore:
 
     def __init__(self, url):
         from psycopg_pool import ConnectionPool
+        self.url = url
         self.pool = ConnectionPool(url, min_size=1, max_size=5, timeout=10, open=True, kwargs={'autocommit': True})
         self.local = threading.local()
 
@@ -135,6 +149,25 @@ class PostgresStore:
     def ready(self):
         with self.connection() as conn:
             return bool(conn.execute('SELECT EXISTS(SELECT 1 FROM evidence_sources)').fetchone()[0])
+
+    def training_sources(self, now):
+        with self.connection() as conn:
+            rows = conn.execute("SELECT payload FROM evidence_sources WHERE payload->>'visibility'='demo' "
+                                "AND payload->>'source_type'='ticket' AND lower(payload->>'status')='resolved' "
+                                "AND (payload->>'available_at')::timestamptz <= %s ORDER BY id", (now,)).fetchall()
+        return [row[0] for row in rows]
+
+    def reserve_classification_tokens(self, day, amount, limit):
+        if amount <= 0 or amount > limit:
+            return False
+        # Separate committed connection: a later analysis rollback cannot refund an API attempt.
+        import psycopg
+        with psycopg.connect(self.url, autocommit=True, connect_timeout=5) as conn:
+            row = conn.execute('INSERT INTO classification_budgets(day,reserved_tokens) VALUES (%s,%s) '
+                               'ON CONFLICT(day) DO UPDATE SET reserved_tokens=classification_budgets.reserved_tokens+EXCLUDED.reserved_tokens '
+                               'WHERE classification_budgets.reserved_tokens+EXCLUDED.reserved_tokens<=%s RETURNING reserved_tokens',
+                               (day, amount, limit)).fetchone()
+        return row is not None
 
     def get(self, table, row_id):
         from psycopg import sql

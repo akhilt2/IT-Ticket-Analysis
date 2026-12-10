@@ -1,9 +1,10 @@
 from datetime import datetime
 
 from .storage import tokens
+from .classification import HybridClassifier
 
 
-POLICY_VERSION = 'supplied-dataset-v1'
+POLICY_VERSION = 'supplied-dataset-hybrid-v2'
 
 
 def priority(impact, urgency):
@@ -31,6 +32,7 @@ def diagnostic_confirmed(source, ticket, query):
 class Analyzer:
     def __init__(self, store, provider=None):
         self.store, self.provider = store, provider
+        self.classifier = HybridClassifier(store)
 
     def analyze(self, ticket, filters, now):
         query = ticket.get('title', '') + ' ' + ticket['description']
@@ -72,27 +74,20 @@ class Analyzer:
                 warnings.append(f"{source['id']} records an unsuccessful prior attempt; it is not a verified fix.")
             if source.get('resolution_category') == 'Workaround':
                 warnings.append(f"{source['id']} records temporary relief, not a durable resolution.")
-        # Taxonomy suggestions can use history even when no article is safe to recommend.
-        classification_sources = [h for h in hits if h['source_type'] == 'ticket' or h.get('reviewed')]
-        category, subcategory = ('unknown', 'unknown')
-        if classification_sources:
-            best = max(classification_sources, key=lambda h: h['score'])
-            category, subcategory = best['category'], best['subcategory']
+        classification = self.classifier.classify(ticket, hits, cutoff, self.provider)
+        classification['priority'] = priority(ticket.get('impact'), ticket.get('urgency'))
+        questions.extend(classification['missing_information'])
         fallback = [{'source_id': h['id'], 'step_indexes': list(range(len(h['steps'])))} for h in eligible[:2]]
         proposals = fallback
         provider_name, model = 'extractive', None
         model_confidence, insufficient, unavailable = None, not bool(eligible), False
-        if self.provider:
+        if self.provider and hasattr(self.provider, 'generate') and getattr(self.provider, 'enable_resolution_generation', True):
             try:
                 result, provider_name, model = self.provider.generate(ticket, eligible)
                 if not isinstance(result, dict) or not isinstance(result.get('recommendations'), list):
                     raise ValueError('Invalid provider response')
                 insufficient = bool(result.get('insufficient_evidence', False)) or insufficient
                 proposals = result['recommendations']
-                taxonomy = {(h['category'], h['subcategory']) for h in classification_sources}
-                label = (result.get('category'), result.get('subcategory'))
-                if label in taxonomy:
-                    category, subcategory = label
                 score = result.get('confidence')
                 if isinstance(score, (int, float)) and not isinstance(score, bool) and 0 <= score <= 1:
                     model_confidence = score
@@ -128,11 +123,7 @@ class Analyzer:
             questions.append('Confirm business impact and urgency before assigning priority.')
         if not paths:
             questions.append('Provide the exact symptom, error code, and steps already attempted; route to the support owner if unresolved.')
-        return {'classification': {'category': category, 'subcategory': subcategory,
-                    'priority': priority(ticket.get('impact'), ticket.get('urgency')),
-                    'confidence': model_confidence, 'confidence_kind': 'uncalibrated model self-report' if model_confidence is not None else 'not available',
-                    'evidence_strength': 'limited' if eligible else 'none',
-                    'basis': 'Retrieved source taxonomy; priority uses the impact/urgency matrix.'},
+        return {'classification': classification,
                 'ticket_matches': [h for h in hits if h['source_type'] == 'ticket'],
                 'kb_matches': [h for h in hits if h['source_type'] == 'kb'],
                 'resolution_paths': paths, 'questions': list(dict.fromkeys(questions)),

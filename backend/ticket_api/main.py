@@ -11,7 +11,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import ValidationError
 
 from .analysis import Analyzer
-from .models import AnalyzeInput, ContextInput, FeedbackInput, Filters, OutcomeInput, TicketInput
+from .classification import load_taxonomy, valid_label
+from .models import AnalyzeInput, ClassificationReviewInput, ContextInput, FeedbackInput, Filters, OutcomeInput, TicketInput
 from .privacy import clean
 from .storage import Conflict, MemoryStore, PostgresStore
 
@@ -91,6 +92,10 @@ def create_app(store=None, clock=None, provider=None):
         expires = (clock() + timedelta(hours=24)).isoformat()
         store.save('sessions', {'id': sid, 'session_id': sid, 'expires_at': expires})
         return {'token': token, 'expires_at': expires, 'scope': 'synthetic-demo'}
+
+    @app.get('/api/v1/taxonomy')
+    def taxonomy(sid: Session):
+        return load_taxonomy()
 
     @app.post('/api/v1/tickets', status_code=201)
     def create_ticket(body: TicketInput, sid: Session, key: Key):
@@ -176,6 +181,35 @@ def create_app(store=None, clock=None, provider=None):
             return store.save('outcomes', clean(body.model_dump()) | {'id': str(uuid4()), 'session_id': sid,
                 'ticket_id': ticket_id, 'created_at': timestamp})
         return write(sid, key, f'outcome:{ticket_id}', body.model_dump(), action)
+
+    @app.get('/api/v1/analyses/{analysis_id}/classification-reviews')
+    def classification_reviews(analysis_id: str, sid: Session):
+        owned('analyses', analysis_id, sid)
+        rows = [r for r in store.list('feedback', sid) if r['analysis_id'] == analysis_id and 'decision' in r]
+        return {'items': sorted(rows, key=lambda r: r['created_at'], reverse=True)}
+
+    @app.post('/api/v1/analyses/{analysis_id}/classification-reviews', status_code=201)
+    def classification_review(analysis_id: str, body: ClassificationReviewInput, sid: Session, key: Key):
+        def action():
+            run = owned('analyses', analysis_id, sid)
+            predicted = {k: run['classification'][k] for k in ('category', 'subcategory')}
+            confirmed = None
+            if body.decision == 'confirmed':
+                if body.category or body.subcategory or not valid_label(**predicted):
+                    raise HTTPException(422, 'Confirm a known predicted label, or submit a correction')
+                confirmed = predicted
+            elif body.decision == 'corrected':
+                if not valid_label(body.category, body.subcategory):
+                    raise HTTPException(422, 'Choose a valid category and subcategory pair')
+                confirmed = {'category': body.category, 'subcategory': body.subcategory}
+            elif body.category or body.subcategory:
+                raise HTTPException(422, 'An information request must not confirm a label')
+            return store.save('feedback', clean({'id': str(uuid4()), 'session_id': sid,
+                'analysis_id': analysis_id, 'ticket_id': run['ticket_id'], 'created_at': clock().isoformat(),
+                'target_type': 'classification', 'target_id': 'classification', 'decision': body.decision,
+                'predicted_classification': predicted, 'confirmed_classification': confirmed,
+                'comment': body.note, 'verdict': {'confirmed': 'useful', 'corrected': 'incorrect', 'needs_information': 'unresolved'}[body.decision]}))
+        return write(sid, key, f'classification-review:{analysis_id}', body.model_dump(), action)
 
     @app.get('/api/v1/analyses/{analysis_id}/audit')
     def audit(analysis_id: str, sid: Session):

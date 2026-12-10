@@ -139,3 +139,77 @@ test("manual workflow and mobile layout support knowledge search without analysi
     fullPage: true,
   });
 });
+
+test("classification review preserves the prediction and persists an analyst correction", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Start demo session" }).click();
+  await createTicket(page);
+  await page
+    .getByRole("button", { name: "Analyze ticket", exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Review classification", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("validation-bin estimate (synthetic)", { exact: true }),
+  ).toBeVisible();
+  await page
+    .getByLabel("Classification decision", { exact: true })
+    .selectOption("corrected");
+  await page
+    .getByLabel("Correct category and subcategory")
+    .selectOption("Network/Wireless");
+  await page
+    .getByLabel("Classification review note")
+    .fill("Analyst verified the wireless connection is the affected service.");
+  await page
+    .getByRole("button", { name: "Save classification review" })
+    .click();
+  await expect(
+    page.getByText("Classification review saved.", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Latest analyst decision: corrected"),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("paragraph").filter({ hasText: /^Network \/ Wireless$/ }),
+  ).toBeVisible();
+  await expect(page.getByText("VPN", { exact: true }).first()).toBeVisible();
+  const auditPromise = page.waitForResponse((r) => r.url().endsWith("/audit"));
+  await page.getByRole("button", { name: "Export audit" }).click();
+  const audit = await (await auditPromise).json();
+  expect(audit.analysis.classification.subcategory).toBe("VPN");
+  expect(
+    audit.feedback.find(
+      (f: { decision?: string }) => f.decision === "corrected",
+    ).confirmed_classification.subcategory,
+  ).toBe("Wireless");
+  expect(audit.ticket.resolved_at).toBeNull();
+  await page.reload();
+  await page
+    .getByRole("button", {
+      name: "VPN private sites unreachable",
+      exact: false,
+    })
+    .first()
+    .click();
+  await expect(
+    page.getByText("Latest analyst decision: corrected"),
+  ).toBeVisible();
+  await page.screenshot({
+    path: "test-results/classification-review-desktop.png",
+    fullPage: true,
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true);
+  await page.screenshot({
+    path: "test-results/classification-review-mobile.png",
+    fullPage: true,
+  });
+});

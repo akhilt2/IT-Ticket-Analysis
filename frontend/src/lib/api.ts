@@ -59,6 +59,12 @@ export type Analysis = {
     confidence: number | null;
     confidence_kind: string;
     evidence_strength: string;
+    route?: string;
+    routing_reason?: string;
+    requires_review?: boolean;
+    basis?: string;
+    evidence_ids?: string[];
+    ticket_excerpt?: string;
   };
   resolution_paths: Resolution[];
   ticket_matches: Hit[];

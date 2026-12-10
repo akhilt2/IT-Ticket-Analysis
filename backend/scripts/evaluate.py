@@ -21,9 +21,11 @@ OUTPUT=ROOT/'eval/hosted'
 
 def policy_hash():
     digest=hashlib.sha256()
-    for name in ('analysis.py','storage.py','baseline.py','redact.py'):
+    for name in ('analysis.py','storage.py','baseline.py','redact.py','classification.py','provider.py'):
         digest.update((ROOT/'backend/ticket_api'/name).read_bytes())
     digest.update((ROOT/'backend/data/supplied/sources.json').read_bytes())
+    for name in ('classification_policy.json', 'taxonomy.json'):
+        digest.update((ROOT/'backend/data'/name).read_bytes())
     return digest.hexdigest()
 
 
@@ -46,7 +48,7 @@ def retrieval_metrics(ids, positives):
     return {'recall_at_5':len(retrieved)/len(positives),'hit_at_5':int(bool(retrieved)),'mrr_at_5':rr}
 
 
-def evaluate(split, postgres=False):
+def evaluate(split, postgres=False, classification_mode='hybrid', provider=None):
     OUTPUT.mkdir(parents=True,exist_ok=True)
     raw=ROOT/'data/supplied'
     master=load_csv(raw/'tickets.csv')
@@ -54,13 +56,15 @@ def evaluate(split, postgres=False):
     reviewer={r['ticket_id']:r for r in load_csv(raw/'evaluation_key.csv')}
     inputs=load_csv(raw/f'{split}_inputs.csv')
     history=[r for r in master if r['dataset_split']=='Historical' and r['status']=='Resolved' and r['sensitivity']=='Normal']
-    fingerprint=policy_hash()
-    validation_file=OUTPUT/('validation-postgres.json' if postgres else 'validation.json')
+    fingerprint=hashlib.sha256((policy_hash()+classification_mode+str(getattr(provider,'model_identity','offline'))).encode()).hexdigest()
+    suffix=('-postgres' if postgres else '') + ('' if classification_mode=='hybrid' else '-'+classification_mode)
+    validation_file=OUTPUT/f'validation{suffix}.json'
     if split=='test':
         if not validation_file.exists() or json.loads(validation_file.read_text())['policy_sha256']!=fingerprint:
             raise RuntimeError('Run validation with the frozen policy and same retrieval backend before test')
     store=PostgresStore(os.environ['DATABASE_URL']) if postgres else MemoryStore()
-    analyzer=Analyzer(store)
+    analyzer=Analyzer(store, provider)
+    analyzer.classifier.mode=classification_mode
     baseline_cache={}
     records=[]
     skipped=0
@@ -91,6 +95,7 @@ def evaluate(split, postgres=False):
             ids=[h['id'] for h in result['ticket_matches']]
             steps=[step for path in result['resolution_paths'] for step in path['steps']]
             record={'ticket_id':row['ticket_id'],'case_type':reviewer[row['ticket_id']]['case_type'],
+                'expected_category':truth['category'],
                 'expected_subcategory':truth['subcategory'],'predicted_subcategory':result['classification']['subcategory'],
                 'baseline_subcategory':baseline[1], 'priority_correct':result['classification']['priority']==truth['priority'],
                 'duplicate':retrieval_metrics(ids,duplicate),'similar':retrieval_metrics(ids,similar),
@@ -106,10 +111,41 @@ def evaluate(split, postgres=False):
         return {'queries_with_eligible_positives':len(scored), 'queries_without_eligible_positives':len(records)-len(scored),
                 **{metric:mean(r[metric] for r in scored) if scored else None for metric in ('recall_at_5','hit_at_5','mrr_at_5')}}
     expected=[r['expected_subcategory'] for r in records]
+    accepted=[r for r in records if not r['result']['classification'].get('requires_review',True)]
+    mistakes=[r for r in accepted if r['expected_subcategory']!=r['predicted_subcategory'] or
+              r['expected_category']!=r['result']['classification']['category']]
+    confidence_rows=[r for r in records if r['result']['classification']['confidence'] is not None]
+    bins=[]
+    for kind in sorted({r['result']['classification']['confidence_kind'] for r in confidence_rows}):
+        for lower,upper in [(0,.2),(.2,.4),(.4,.6),(.6,.8),(.8,1.01)]:
+            group=[r for r in confidence_rows if r['result']['classification']['confidence_kind']==kind and
+                   lower<=r['result']['classification']['confidence']<upper]
+            if group:
+                bins.append({'kind':kind,'lower':lower,'upper':upper,'count':len(group),
+                             'mean_confidence':mean(r['result']['classification']['confidence'] for r in group),
+                             'accuracy':mean(r['expected_subcategory']==r['predicted_subcategory'] for r in group)})
     report={'split':split,'mode':'postgres-lexical' if postgres else 'memory-lexical','policy_version':POLICY_VERSION,
         'policy_sha256':fingerprint,'input_rows':len(inputs),'evaluated_normal_rows':len(records),'restricted_rows_excluded':skipped,
         'subcategory_macro_f1':macro_f1(expected,[r['predicted_subcategory'] for r in records]),
         'baseline_macro_f1':macro_f1(expected,[r['baseline_subcategory'] for r in records]),
+        'classification_mode':classification_mode,
+        'classification_model':getattr(provider,'model_identity',None),
+        'category_macro_f1':macro_f1([r['expected_category'] for r in records],[r['result']['classification']['category'] for r in records]),
+        'classification_review_rate':1-len(accepted)/len(records),
+        'accepted_classifications':len(accepted),'accepted_classification_errors':len(mistakes),
+        'accepted_classification_error_rate':len(mistakes)/len(accepted) if accepted else None,
+        'classification_confidence_bins':bins,
+        'classification_routes':dict(Counter(r['result']['classification']['route'] for r in records)),
+        'classification_errors':[{'ticket_id':r['ticket_id'],'expected':r['expected_subcategory'],
+                                  'predicted':r['predicted_subcategory']} for r in records if r['expected_subcategory']!=r['predicted_subcategory']],
+        'classification_confusion':[
+            {'expected_category':pair[0],'expected_subcategory':pair[1],
+             'predicted_category':pair[2],'predicted_subcategory':pair[3],'count':count}
+            for pair,count in sorted(Counter((r['expected_category'],r['expected_subcategory'],
+                                             r['result']['classification']['category'],r['predicted_subcategory'])
+                                            for r in records).items())],
+        'classification_api_usage':{'input_tokens':sum((r['result']['classification'].get('usage') or {}).get('input_tokens',0) for r in records),
+                                    'output_tokens':sum((r['result']['classification'].get('usage') or {}).get('output_tokens',0) for r in records)},
         'priority_accuracy':mean(r['priority_correct'] for r in records),
         'duplicate':aggregate_retrieval('duplicate'),'root_cause_similarity':aggregate_retrieval('similar'),
         'recommendation_abstention_rate':mean(r['abstained'] for r in records),
@@ -124,7 +160,6 @@ def evaluate(split, postgres=False):
                       'Exact citation validation does not establish usefulness; analyst feedback is still required.',
                       'Diagnostic answers from evaluation_key are never revealed to the predictor.'],
         'records':records}
-    suffix='-postgres' if postgres else ''
     (OUTPUT/f'{split}{suffix}.json').write_text(json.dumps(report,indent=2)+'\n')
     final_baseline=TextBaseline().fit(history).export()
     artifacts=ROOT/'backend/artifacts'
@@ -138,5 +173,30 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--split',choices=['validation','test'],required=True)
     parser.add_argument('--postgres',action='store_true')
+    parser.add_argument('--classification-mode',choices=['hybrid','local','openai'],default='hybrid')
+    parser.add_argument('--allow-paid-api',action='store_true',help='Explicitly enable live classification evaluation')
+    parser.add_argument('--max-live-calls',type=int,default=0,help='Hard cap for this evaluation process')
     args=parser.parse_args()
-    evaluate(args.split,args.postgres)
+    provider=None
+    if args.allow_paid_api:
+        if args.max_live_calls<=0 or args.classification_mode=='local':
+            parser.error('Live evaluation needs a positive --max-live-calls and hybrid/openai mode')
+        from backend.ticket_api.provider import OpenAIProvider
+        from backend.ticket_api.classification import BudgetExceeded
+        adapter=OpenAIProvider()
+        if not adapter.classification_enabled:
+            parser.error('Configure ENABLE_OPENAI_CLASSIFICATION, model, key and daily token budget first')
+        class EvaluationProvider:
+            # Only classification is exposed: no resolution or embedding calls in this evaluation.
+            classification_enabled=True
+            model_identity=adapter.classification_model
+            remaining=args.max_live_calls
+            def classify(self,*values):
+                if self.remaining<=0:
+                    raise BudgetExceeded()
+                self.remaining-=1
+                return adapter.classify(*values)
+        provider=EvaluationProvider()
+    elif args.classification_mode=='openai':
+        parser.error('OpenAI-only evaluation requires --allow-paid-api and --max-live-calls')
+    evaluate(args.split,args.postgres,args.classification_mode,provider)

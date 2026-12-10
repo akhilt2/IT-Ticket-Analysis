@@ -1,0 +1,165 @@
+{
+  "version": "ticket-taxonomy-v1",
+  "labels": [
+    {
+      "category": "Network",
+      "subcategory": "VPN",
+      "default_priority": "P3",
+      "default_group": "Network Ops",
+      "definition": "Remote private-network connectivity, VPN gateways and client connection profiles.",
+      "exclusions": "Wireless association and DNS-only failures belong to Wireless or Name resolution."
+    },
+    {
+      "category": "Network",
+      "subcategory": "Wireless",
+      "default_priority": "P3",
+      "default_group": "Network Ops",
+      "definition": "Wi-Fi association, wireless authentication, signal and access-point connectivity.",
+      "exclusions": "VPN tunnels and DNS-only failures use their own subcategories."
+    },
+    {
+      "category": "Network",
+      "subcategory": "Name resolution",
+      "default_priority": "P3",
+      "default_group": "Network Ops",
+      "definition": "DNS lookups, resolver configuration, hostname resolution and stale records.",
+      "exclusions": "Do not classify every connectivity failure as DNS without a name-resolution symptom."
+    },
+    {
+      "category": "Identity",
+      "subcategory": "Single sign-on",
+      "default_priority": "P3",
+      "default_group": "Identity Ops",
+      "definition": "Login federation, SSO sessions and identity-provider authentication.",
+      "exclusions": "Second-factor problems use Multifactor; missing privileges after login use Entitlements."
+    },
+    {
+      "category": "Identity",
+      "subcategory": "Multifactor",
+      "default_priority": "P3",
+      "default_group": "Identity Ops",
+      "definition": "One-time codes, authenticator enrollment and second-factor challenges.",
+      "exclusions": "General login federation uses Single sign-on."
+    },
+    {
+      "category": "Identity",
+      "subcategory": "Entitlements",
+      "default_priority": "P3",
+      "default_group": "Identity Ops",
+      "definition": "User roles, group membership and authorization to use an application.",
+      "exclusions": "Authentication failures alone do not establish missing entitlements."
+    },
+    {
+      "category": "Collaboration",
+      "subcategory": "Mail sync",
+      "default_priority": "P3",
+      "default_group": "Messaging Ops",
+      "definition": "Email message synchronization, mailbox delivery and mail-client connectivity.",
+      "exclusions": "Calendar events and invitations use Calendar."
+    },
+    {
+      "category": "Collaboration",
+      "subcategory": "Calendar",
+      "default_priority": "P3",
+      "default_group": "Messaging Ops",
+      "definition": "Calendar synchronization, scheduling, meeting invitations and event visibility.",
+      "exclusions": "Mailbox delivery alone uses Mail sync."
+    },
+    {
+      "category": "Collaboration",
+      "subcategory": "File sharing",
+      "default_priority": "P3",
+      "default_group": "Collaboration Ops",
+      "definition": "Collaborative file sharing, synchronization and shared-document links.",
+      "exclusions": "Platform capacity and volumes use Storage; general role provisioning uses Entitlements."
+    },
+    {
+      "category": "Endpoint",
+      "subcategory": "Printing",
+      "default_priority": "P3",
+      "default_group": "Endpoint Ops",
+      "definition": "Printer access, print jobs, queues and spoolers.",
+      "exclusions": "Other endpoint failures should not be inferred from a generic device symptom."
+    },
+    {
+      "category": "Endpoint",
+      "subcategory": "Audio",
+      "default_priority": "P3",
+      "default_group": "Endpoint Ops",
+      "definition": "Microphones, speakers, headsets and audio device settings.",
+      "exclusions": "Network meeting connectivity alone does not establish an audio-device fault."
+    },
+    {
+      "category": "Endpoint",
+      "subcategory": "Device updates",
+      "default_priority": "P3",
+      "default_group": "Endpoint Ops",
+      "definition": "Endpoint operating-system updates, update agents and patch installation.",
+      "exclusions": "Server builds and CI pipelines use Build queue."
+    },
+    {
+      "category": "Business Apps",
+      "subcategory": "Payroll",
+      "default_priority": "P3",
+      "default_group": "Business Systems",
+      "definition": "Payroll application calculations, processing and application workflows.",
+      "exclusions": "Generic login or network failures should use the relevant infrastructure category."
+    },
+    {
+      "category": "Business Apps",
+      "subcategory": "ERP reporting",
+      "default_priority": "P3",
+      "default_group": "Business Systems",
+      "definition": "ERP reports, report execution, exports and application reporting jobs.",
+      "exclusions": "Shared data ingestion and refresh infrastructure use Data refresh."
+    },
+    {
+      "category": "Business Apps",
+      "subcategory": "Issue tracking",
+      "default_priority": "P3",
+      "default_group": "Business Systems",
+      "definition": "Issue-tracker application operations, issue workflows and project settings.",
+      "exclusions": "Generic SSO failures use Single sign-on."
+    },
+    {
+      "category": "Business Apps",
+      "subcategory": "Expenses",
+      "default_priority": "P3",
+      "default_group": "Business Systems",
+      "definition": "Expense submissions, reimbursements and expense-application workflows.",
+      "exclusions": "Generic permission provisioning uses Entitlements."
+    },
+    {
+      "category": "Platform",
+      "subcategory": "Job scheduling",
+      "default_priority": "P3",
+      "default_group": "Platform Ops",
+      "definition": "Scheduled jobs, scheduler triggers, executions and scheduling agents.",
+      "exclusions": "CI builds use Build queue; data-refresh processing uses Data refresh."
+    },
+    {
+      "category": "Platform",
+      "subcategory": "Storage",
+      "default_priority": "P3",
+      "default_group": "Storage Ops",
+      "definition": "Storage volumes, capacity, mounts and platform disk services.",
+      "exclusions": "Collaborative document links use File sharing."
+    },
+    {
+      "category": "Platform",
+      "subcategory": "Data refresh",
+      "default_priority": "P3",
+      "default_group": "Data Ops",
+      "definition": "Data-refresh pipelines, refresh jobs, ingestion and dataset update processing.",
+      "exclusions": "ERP-specific report rendering uses ERP reporting."
+    },
+    {
+      "category": "Platform",
+      "subcategory": "Build queue",
+      "default_priority": "P3",
+      "default_group": "Platform Ops",
+      "definition": "CI build runners, queued builds and build-pipeline execution.",
+      "exclusions": "General scheduling services use Job scheduling."
+    }
+  ]
+}

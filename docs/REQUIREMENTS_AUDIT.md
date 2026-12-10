@@ -4,7 +4,7 @@ Baseline: `4dfec7e`. Reviewed application modules, API, Streamlit UI, ingestion,
 
 | Requirement | Existing evidence / gap | Implementation response |
 | --- | --- | --- |
-| FR-01 | `app/pipeline.py` guesses priority from text and defaults unknowns to Inquiry; confidence mixes incompatible signals | Explicit impact/urgency policy, unknown classification, labelled confidence |
+| FR-01 | `app/pipeline.py` guesses priority from text and defaults unknowns to Inquiry; confidence mixes incompatible signals | Historical text classifier with validation-bin confidence, selective structured OpenAI fallback, taxonomy checks, explicit impact/urgency policy and analyst confirmation/correction |
 | FR-02 | `app/retriever.py` uses local Chroma/BM25; pipeline marks same-category similarity as duplicate | PostgreSQL full-text + pgvector with source filters; only possible duplicates, never confirmation |
 | FR-03/04 | `app/validator.py` validates a quote anywhere in a path but accepts arbitrary unrelated steps; KB has no review/version metadata | Eligible versioned sources and per-step evidence; extractive approved steps to avoid unsupported generated actions |
 | FR-05 | Escalated pipeline results can still contain paths; fallback may use weak KB matches | Explicit recommendation gating; clear insufficient/provider-unavailable states |

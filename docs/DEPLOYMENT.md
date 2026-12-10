@@ -88,9 +88,11 @@ Workers is an alternative only if later requirements need server-side Next.js be
 
 No API key is included in the problem statement, dataset, or committed code. Create/provide a key through your own OpenAI account and store it in Render secrets or an ignored local environment file. Model availability and billing depend on that account.
 
-- `OPENAI_API_KEY`: optional. Missing key gives a visible extractive mode, not fabricated model results.
+- `OPENAI_API_KEY`: optional. Missing key uses local classification and visible extractive resolution steps.
 - `OPENAI_MODEL`: defaults to `gpt-4.1-mini`; override with an account-supported model compatible with the adapter.
 - `ENABLE_EMBEDDINGS`: defaults to `false`.
+- `ENABLE_OPENAI_CLASSIFICATION`: defaults to `false`; enabling it also requires an explicit `OPENAI_CLASSIFICATION_MODEL` and positive `CLASSIFICATION_DAILY_TOKEN_BUDGET`. Apply migration 003 first. See [hybrid classification](HYBRID_CLASSIFICATION.md) for setup, confidence limitations and bounded paid evaluation.
+- `ENABLE_OPENAI_RESOLUTIONS`: defaults to `false`; opt in separately to the legacy source-step selection call. Its cost is outside the classification budget.
 - Embeddings use `text-embedding-3-small` at 1,536 dimensions. Run `python -m backend.scripts.seed --embed` explicitly to create them, then enable query embeddings. This command makes API calls and may incur costs. Do not claim hybrid semantic quality before evaluating it.
 
 The provider adapter uses a 20-second timeout per request and no SDK retries. A model failure is surfaced as degraded extractive output. The browser allows 60 seconds for analysis. The source-step validator still applies to every model response.

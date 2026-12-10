@@ -21,3 +21,9 @@ services:
         value: gpt-4.1-mini
       - key: ENABLE_EMBEDDINGS
         value: "false"
+      - key: ENABLE_OPENAI_CLASSIFICATION
+        value: "false"
+      - key: CLASSIFICATION_DAILY_TOKEN_BUDGET
+        value: "0"
+      - key: ENABLE_OPENAI_RESOLUTIONS
+        value: "false"

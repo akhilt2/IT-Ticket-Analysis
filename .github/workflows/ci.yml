@@ -27,6 +27,7 @@ jobs:
           cache: pip
           cache-dependency-path: backend/requirements.lock
       - run: pip install -r backend/requirements.lock
+      - run: python -m backend.scripts.calibrate_classifier && git diff --exit-code -- backend/data/classification_policy.json
       - run: python -m pytest backend/tests -q
         env:
           TEST_DATABASE_URL: postgresql://ticket_demo:local-demo-only@localhost:5432/ticket_demo

@@ -8,7 +8,7 @@ These are actual outputs from the PostgreSQL lexical test run, using supplied in
 
 **Context:** VPN Client 5.1, Prod; intake 2026-06-16 16:28 UTC.
 
-**Actual result:** Network / VPN, P1; disposition `review`. Confidence is not available in extractive mode.
+**Actual result:** Network / VPN, P1; disposition `review`. Classification confidence: 0.9830508474576272 (validation-bin estimate (synthetic)); review required: False.
 
 **Retrieved historical IDs:** INC0100000, INC0100962, INC0100555, INC0100105, INC0100185. These are candidates, not confirmed duplicates.
 
@@ -33,7 +33,7 @@ The run does not resolve the ticket. Feedback and a verified outcome are separat
 
 **Context:** Campus Wi-Fi 5.1, UAT; intake 2026-06-27 16:19 UTC.
 
-**Actual result:** Network / Wireless, P3; disposition `clarify`. Confidence is not available in extractive mode.
+**Actual result:** Network / Wireless, P3; disposition `clarify`. Classification confidence: 0.9830508474576272 (validation-bin estimate (synthetic)); review required: False.
 
 **Retrieved historical IDs:** INC0100580, INC0101141, INC0100136, INC0100210, INC0100506. These are candidates, not confirmed duplicates.
 
@@ -53,7 +53,7 @@ The run does not resolve the ticket. Feedback and a verified outcome are separat
 
 **Context:** VPN Client 5.2, Prod; intake 2026-06-18 18:01 UTC.
 
-**Actual result:** Network / VPN, P4; disposition `escalate`. Confidence is not available in extractive mode.
+**Actual result:** Network / VPN, P4; disposition `escalate`. Classification confidence: 0.9830508474576272 (validation-bin estimate (synthetic)); review required: False.
 
 **Retrieved historical IDs:** INC0100000, INC0100555, INC0100068, INC0100296, INC0100851. These are candidates, not confirmed duplicates.
 

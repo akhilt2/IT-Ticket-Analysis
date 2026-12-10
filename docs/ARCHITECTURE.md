@@ -16,7 +16,7 @@ The problem statement defines FR-01 through FR-09. Next.js, Render, Cloudflare, 
 | API | FastAPI, Pydantic 2, Uvicorn, Python 3.13 | Render Python web service |
 | Persistence | PostgreSQL with psycopg connection pool; versioned SQL migrations | Supabase PostgreSQL |
 | Retrieval | PostgreSQL full-text search and optional pgvector cosine ranking, reciprocal-rank fusion | Same Supabase database |
-| AI | Optional OpenAI adapter; constrained selection of existing source steps | Server-side API calls from Render |
+| AI | Local Naive Bayes classifier, validation-bin confidence, selective structured OpenAI classification; optional source-step selection | Server-side API calls from Render |
 | Embeddings | Optional `text-embedding-3-small`, explicitly 1,536 dimensions | Stored in pgvector |
 | No-key behavior | Extractive source steps with visible degraded mode and human-review requirement | No model call |
 | Baseline/evaluation | Historical-only word-count Naive Bayes baseline and deterministic scoring scripts | Local development / CI |
@@ -54,6 +54,9 @@ flowchart TD
 2. Ticket intake is validated, redacted and saved with a server-generated UUID and UTC creation timestamp. The browser never provides its own session scope or cohort-changing update.
 3. Analysis retrieves only demo-visible evidence available at the ticket's original creation time. Known application/environment cannot be overridden by analysis filters.
 4. Full-text and optional vector ranks are fused. Up to five KB and five historical results are returned. Ranking scores are not calibrated probabilities. Similarity alone never confirms a duplicate.
+
+Classification runs independently: available historical text trains the local model; a versioned validation policy and evidence agreement determine whether an OpenAI call is needed. Structured classifications are taxonomy/evidence checked. Uncalibrated model results require analyst review. Daily classification reservations are shared through PostgreSQL. See [classification design and measured limitations](HYBRID_CLASSIFICATION.md).
+
 5. Article eligibility requires Approved/current review status, exact compatible application version, and a confirmed diagnostic clue. Medium-risk/service-owner steps are escalated. Failed historical attempts and workarounds are displayed as outcome warnings, never promoted into durable fixes.
 6. The optional model selects retrieved source IDs and step indexes. The server requires the complete original step sequence and copies the source text itself. A model cannot introduce a command or omit prerequisites. Low model self-confidence or insufficient evidence suppresses recommendations.
 7. Without a model response, applicable source steps are shown in clearly labelled extractive mode. Missing applicability evidence produces clarification or escalation. Model self-confidence is labelled uncalibrated; absent confidence stays null.
@@ -77,7 +80,7 @@ The runtime source set contains exactly 1,000 historical records and 48 articles
 
 The importer does not expose held-out categories, causes, duplicate group IDs, reviewer answers or outcome timestamps to prediction. All historical outcomes, approvals, people-free reports and timing fields are simulated. `Resolved` does not imply `resolution_success=true`; historical notes are evidence only. In this supplied corpus, recommendation steps come from applicable Approved KB articles.
 
-Baseline training uses only Normal, Historical, Resolved rows. Evaluation fits the baseline using only records resolved by each query's intake time, avoiding future-history leakage. A final historical-only model snapshot is written under ignored `backend/artifacts/` for inspection; it is a comparison baseline, not the live recommendation authority.
+Classifier training uses only Normal, Historical, Resolved rows available at intake. Local probabilities are adjusted using validation-bin observations only after the calibration timestamp and only for a matching corpus/taxonomy. Earlier evaluation tickets stay uncalibrated. The original baseline remains a separate comparison; a historical-only snapshot is written under ignored `backend/artifacts/` for inspection. Validation labels calibrate confidence; test labels and reviewer answers never enter the predictor. The temporal availability assumption for validation annotations is documented in the classification design.
 
 ## Persistence and API contracts
 
@@ -91,6 +94,7 @@ Baseline training uses only Normal, Historical, Resolved rows. Evaluation fits t
 | `idempotency` | Session/key, request fingerprint, original response |
 | `evidence_sources` | Versioned source JSON, tsvector, optional vector/model |
 | `schema_migrations` | Applied migration name and checksum |
+| `classification_budgets` | Shared daily conservative token reservations, committed independently of analysis writes |
 
 JSONB preserves complete snapshots; generated relational keys and composite foreign keys prevent cross-session ticket/analysis links. Session writes use a PostgreSQL transaction and advisory lock, making concurrency and retry handling atomic. Sources have GIN text and HNSW vector indexes; current filtered ranking is designed for the supplied corpus, not a million-record scale claim.
 
@@ -104,6 +108,8 @@ JSONB preserves complete snapshots; generated relational keys and composite fore
 | `GET /api/v1/tickets/{id}/analyses` | Read saved analysis history |
 | `GET /api/v1/search` | Manual lexical search; no model call |
 | `POST /api/v1/analyses/{id}/feedback` | Useful, incorrect or unresolved feedback on a classification/match/path |
+| `GET /api/v1/taxonomy` | Category/subcategory definitions for analyst review |
+| `GET/POST /api/v1/analyses/{id}/classification-reviews` | Separate confirmed/corrected/needs-information analyst decisions |
 | `POST /api/v1/tickets/{id}/outcomes` | Verified resolution or reopening |
 | `GET /api/v1/analyses/{id}/audit` | Authorized JSON evidence/history export |
 | `GET /api/v1/metrics?simulated=true` | Manual/assisted completion and MTTR comparison |
@@ -131,7 +137,7 @@ MTTR is the mean of latest verified resolution minus original ticket creation fo
 - The PostgreSQL `ticket_api` role can perform application CRUD and read evidence, but cannot modify schema/evidence. Browser `anon`/`authenticated` roles have no access. API ownership checks enforce the demo-session boundary; the server role itself is trusted.
 - Regex masking is best effort. This deployment is for synthetic/deidentified demonstration data. Real enterprise use needs verified identity/RBAC, retention management, rate limits, monitoring and organizational data review.
 - Session access expires after 24 hours; expiry does not automatically delete audit rows. Set an agreed retention policy before long-term hosting. Clearing browser storage loses that session's token.
-- No claims of calibrated confidence, guaranteed latency, free API usage or automatic correctness are made. The model is bounded by source selection, not allowed to author operational steps.
+- Local validation-bin estimates apply only to the synthetic corpus. No production-calibrated confidence, guaranteed latency, free API usage or automatic correctness is claimed. OpenAI self-confidence remains uncalibrated; resolution output is bounded by source selection.
 
 ## Five-person ownership
 

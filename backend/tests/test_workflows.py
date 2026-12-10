@@ -131,3 +131,46 @@ def test_health_fails_when_no_evidence_is_available():
     from backend.ticket_api.storage import MemoryStore
     c=TestClient(create_app(store=MemoryStore(sources=[])))
     assert c.get('/health').status_code==503
+
+
+def test_classification_reviews_preserve_predictions_and_validate_taxonomy():
+    c, _, _ = app_client()
+    t = create_ticket(c).json()
+    original = c.post(f"/api/v1/tickets/{t['id']}/analyses", json={},
+                      headers={'Idempotency-Key': 'analysis-review-001'}).json()
+    url = f"/api/v1/analyses/{original['id']}/classification-reviews"
+    body = {'decision': 'corrected', 'category': 'Endpoint', 'subcategory': 'Printing',
+            'note': 'The analyst verified a print queue failure.'}
+    response = c.post(url, json=body, headers={'Idempotency-Key': 'classification-review-001'})
+    assert response.status_code == 201, response.text
+    assert c.post(url, json=body, headers={'Idempotency-Key': 'classification-review-001'}).json() == response.json()
+    assert c.post(url, json=body | {'category': 'Network'},
+                  headers={'Idempotency-Key': 'classification-review-002'}).status_code == 422
+    assert len(c.get(url).json()['items']) == 1
+    audit = c.get(f"/api/v1/analyses/{original['id']}/audit").json()
+    assert audit['analysis']['classification'] == original['classification']
+    assert audit['feedback'][0]['confirmed_classification'] == {'category': 'Endpoint', 'subcategory': 'Printing'}
+    assert audit['ticket']['resolved_at'] is None
+    other = c.post('/api/v1/sessions').json()['token']
+    c.headers['Authorization'] = 'Bearer ' + other
+    assert c.get(url).status_code == 404
+    assert c.post(url, json=body, headers={'Idempotency-Key': 'classification-review-003'}).status_code == 404
+
+
+def test_classification_api_retry_calls_provider_once_without_knowledge_articles():
+    from backend.ticket_api.main import create_app
+    from backend.ticket_api.storage import MemoryStore
+    from backend.tests.test_classification import Provider
+    provider = Provider()
+    client = TestClient(create_app(store=MemoryStore(sources=[]), provider=provider))
+    client.headers['Authorization'] = 'Bearer ' + client.post('/api/v1/sessions').json()['token']
+    ticket = create_ticket(client).json()
+    url = f"/api/v1/tickets/{ticket['id']}/analyses"
+    headers = {'Idempotency-Key': 'classification-idempotent'}
+    first = client.post(url, json={}, headers=headers)
+    assert first.status_code == 201
+    assert client.post(url, json={}, headers=headers).json() == first.json()
+    assert provider.calls == 1
+    assert first.json()['classification']['route'] == 'openai'
+    assert first.json()['classification']['requires_review']
+    assert not first.json()['resolution_paths']

@@ -19,15 +19,25 @@ class TextBaseline:
         return self
 
     def predict(self, text):
+        ranked = self.predict_scores(text)
+        return (ranked[0]['category'], ranked[0]['subcategory']) if ranked else ('unknown', 'unknown')
+
+    def predict_scores(self, text):
+        """Normalized model probabilities, NOT calibrated accuracy estimates."""
         terms = tokens(text) & self.vocabulary
         if not self.documents or not terms:
-            return ('unknown', 'unknown')
+            return []
         total = sum(self.documents.values())
         def score(label):
             counts = self.words[label]
             denominator = sum(counts.values()) + len(self.vocabulary)
             return math.log(self.documents[label] / total) + sum(math.log((counts[word] + 1) / denominator) for word in terms)
-        return max(sorted(self.documents), key=score)
+        scores = {label: score(label) for label in sorted(self.documents)}
+        peak = max(scores.values())
+        weights = {label: math.exp(value - peak) for label, value in scores.items()}
+        denominator = sum(weights.values())
+        return sorted([{'category': label[0], 'subcategory': label[1], 'probability': value / denominator}
+                       for label, value in weights.items()], key=lambda row: (-row['probability'], row['category'], row['subcategory']))
 
     def export(self):
         return {'algorithm':'multinomial-naive-bayes; binary term counts; Laplace smoothing',

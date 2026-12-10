@@ -4,7 +4,7 @@ An analyst workbench built with **Next.js, Tailwind, FastAPI and PostgreSQL/pgve
 
 The app classifies tickets, retrieves historical incidents and knowledge articles, asks for diagnostic confirmation, displays source-cited steps, collects feedback, and tracks verified resolution/reopening separately from recommendations. It includes manual/assisted MTTR comparison and session-scoped JSON audit export. No operational actions are executed automatically.
 
-The supplied synthetic dataset is integrated: **1,000 historical tickets, 100 validation inputs, 200 test inputs and 48 KB articles**. Held-out labels never enter prediction. Article approval, exact versions, access restrictions, availability times and unsuccessful prior outcomes are checked.
+The supplied synthetic dataset is integrated: **1,000 historical tickets, 100 validation inputs, 200 test inputs and 48 KB articles**. Historical labels train the local classifier; 57 eligible validation labels fit its confidence policy; test labels never enter prediction. Article approval, exact versions, access restrictions, availability times and unsuccessful prior outcomes are checked.
 
 ## Run locally
 
@@ -30,6 +30,7 @@ Open `http://localhost:3000` and start a demo session. Memory mode is disposable
 - [Implemented architecture, stack, data flow and five-person work split](docs/ARCHITECTURE.md)
 - [Local setup and Cloudflare / Render / Supabase deployment](docs/DEPLOYMENT.md)
 - [Requirements audit against the reference repository](docs/REQUIREMENTS_AUDIT.md)
+- [Hybrid classification, confidence, analyst review and API budgets](docs/HYBRID_CLASSIFICATION.md)
 - [Evaluation report](docs/evaluation-report.md) and [worked examples](docs/examples.md)
 - [Team handoff and remaining account setup](docs/project-plan.md)
 - [Git workflow](docs/git-workflow.md)

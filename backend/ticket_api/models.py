@@ -60,3 +60,10 @@ class OutcomeInput(Input):
     event: Literal['resolved', 'reopened']
     verification_note: str = Field(min_length=10, max_length=2000)
     simulated: bool = True
+
+
+class ClassificationReviewInput(Input):
+    decision: Literal['confirmed', 'corrected', 'needs_information']
+    category: str = Field(default='', max_length=100)
+    subcategory: str = Field(default='', max_length=100)
+    note: str = Field(min_length=5, max_length=2000)

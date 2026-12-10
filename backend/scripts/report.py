@@ -17,7 +17,7 @@ def render():
         lines.append(f"| {name} | {r['evaluated_normal_rows']} | {r['subcategory_macro_f1']:.3f} | {r['baseline_macro_f1']:.3f} | {r['priority_accuracy']:.3f} | {r['duplicate']['recall_at_5']:.3f} | {r['root_cause_similarity']['recall_at_5']:.3f} | {r['recommendation_abstention_rate']:.3f} |")
     test=reports['test-postgres']
     lines += ['', '## What was measured', '',
-        '- Training: only Normal, Historical, Resolved records. Baseline fitting at each query time excludes future-resolved history. Validation/test labels and reviewer keys are used only after prediction.',
+        '- Training: only Normal, Historical, Resolved records. Fitting at each query time excludes future-resolved history. Local confidence uses 57 later validation labels and is unavailable before the final calibration timestamp. Test labels and reviewer keys never enter prediction.',
         '- Retrieval: strict duplicate relevance uses the supplied nonempty duplicate group; broader similarity uses root-cause identity. Both require authorized history available at intake and matching application/environment.',
         f"- PostgreSQL test duplicate metrics cover {test['duplicate']['queries_with_eligible_positives']} queries with positives; {test['duplicate']['queries_without_eligible_positives']} have no eligible positive. Recall@5 is retrieved positives divided by all eligible positives; it is not Hit@5.",
         f"- PostgreSQL test duplicate Hit@5: {test['duplicate']['hit_at_5']:.3f}; MRR@5: {test['duplicate']['mrr_at_5']:.3f}. Root-cause similarity has {test['root_cause_similarity']['queries_with_eligible_positives']} queries with positives and {test['root_cause_similarity']['queries_without_eligible_positives']} without.",
@@ -27,10 +27,15 @@ def render():
         '## PostgreSQL test scenario slices', '', '| Primary scenario | Queries | Recommendation abstention |', '| --- | ---: | ---: |']
     for case,values in test['case_slices'].items():
         lines.append(f"| {case} | {values['count']} | {values['abstention_rate']:.3f} |")
-    lines += ['', 'Known-incident follow-ups intentionally share event identity with history; that slice is not a measure of generalization to new outages. The unseen-cause slice has only three Normal-access cases and is too small for broad claims.', '',
+    lines += ['', '## Hybrid classification', '',
+        'The classifier trains on 912 visible historical records when all history is available. A five-bin empirical confidence policy and a routing threshold are fitted using 57 Normal validation tickets created after the final historical resolution. Earlier tickets use only their available history and receive uncalibrated probabilities. The replay assumes validation labels were available by the final validation timestamp; their actual annotation timestamps are not supplied.', '',
+        f"PostgreSQL test: category macro-F1 {test['category_macro_f1']:.3f}; subcategory macro-F1 {test['subcategory_macro_f1']:.3f}; classification review rate {test['classification_review_rate']:.1%}. Of {test['accepted_classifications']} locally supported predictions, {test['accepted_classification_errors']} were incorrect. This is a descriptive result on reused synthetic test data, not a prospective accuracy guarantee.", '',
+        'OpenAI was disabled for these runs. Local and hybrid routing therefore share predictions; uncertain cases remain flagged for analyst review. Live OpenAI-only and hybrid comparisons require explicit paid evaluation and have not been measured. Confidence-bin statistics (separated by confidence type), error cases, routes and token usage are included in the JSON artifacts.', '',
+        *[f"- Observed classification error: `{r['ticket_id']}` expected `{r['expected']}`, predicted `{r['predicted']}`." for r in test['classification_errors']], '',
+        'Known-incident follow-ups intentionally share event identity with history; that slice is not a measure of generalization to new outages. The unseen-cause slice has only three Normal-access cases and is too small for broad claims.', '',
         '## Limitations and MTTR', '',
         'The inputs are templated and their application names strongly identify subcategories. High classification scores are not evidence of enterprise readiness. Diagnostic follow-up answers from the reviewer key are never silently supplied to the predictor. Some applicable scenarios still abstain when lexical retrieval or version evidence is insufficient.', '',
-        'Model accuracy, confidence calibration, multilingual quality, external load and hosted latency remain unmeasured. No end-to-end latency claim is made from the local analysis timers. An analyst must judge usefulness and permissions before applying any step.', '',
+        'Live OpenAI accuracy, production confidence calibration, multilingual quality, external load and hosted latency remain unmeasured. A fresh independently labelled challenge set is still needed. No end-to-end latency claim is made from the local analysis timers. An analyst must judge usefulness and permissions before applying any step.', '',
         'Historical handling modes and timestamps are simulated and deliberately do not encode an AI speed benefit. Runtime MTTR uses separately verified events in each session, separates simulated from observed outcomes, and reports unresolved counts. A real counterbalanced analyst exercise is needed to estimate productivity savings.', '',
         'Reproduce with `python -m backend.scripts.evaluate --split validation`, then `--split test`. For the hosted retrieval implementation, set a seeded `DATABASE_URL` and add `--postgres` to both commands. The JSON files in `eval/hosted/` contain per-query results, denominator counts and policy checksums.']
     (ROOT/'docs/evaluation-report.md').write_text('\n'.join(lines)+'\n')
@@ -45,7 +50,7 @@ def render():
         lines += ['', f"## {index}. {record['case_type'].capitalize()} — {record['ticket_id']}", '',
                   f"**Input:** {source['title']}. {source['description']}", '',
                   f"**Context:** {source['application']} {source['application_version']}, {source['environment']}; intake {source['created_at']} UTC.", '',
-                  f"**Actual result:** {classification['category']} / {classification['subcategory']}, {classification['priority']}; disposition `{result['disposition']}`. Confidence is not available in extractive mode.", '',
+                  f"**Actual result:** {classification['category']} / {classification['subcategory']}, {classification['priority']}; disposition `{result['disposition']}`. Classification confidence: {classification['confidence']} ({classification['confidence_kind']}); review required: {classification['requires_review']}.", '',
                   f"**Retrieved historical IDs:** {', '.join(record['retrieved_ticket_ids']) or 'none'}. These are candidates, not confirmed duplicates."]
         for path in result['resolution_paths']:
             lines += ['', f"**Path:** {path['title']}", '']
