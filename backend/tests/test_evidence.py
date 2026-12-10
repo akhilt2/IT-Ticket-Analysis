@@ -119,3 +119,11 @@ def test_analysis_never_uses_history_resolved_after_intake():
     analyzer = Analyzer(MemoryStore(sources=[source(available_at='2026-12-01T00:00:00+00:00')]))
     result=analyzer.analyze({'description':'VPN error 809','application':'VPN','environment':'prod','created_at':'2026-01-01T00:00:00+00:00'}, {}, NOW)
     assert not result['kb_matches']
+
+
+def test_shared_error_code_is_only_an_unconfirmed_duplicate_candidate():
+    from backend.ticket_api.storage import MemoryStore
+    store=MemoryStore(sources=[source(source_type='ticket',text='VPN-201 connection failed')])
+    hit=store.search('VPN-201 connection failed',{},NOW)[0]
+    assert hit['relation']=='possible_duplicate'
+    assert 'must be confirmed' in hit['duplicate_basis']

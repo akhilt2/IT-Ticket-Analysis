@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: it-ticket-assistant-api
+    runtime: python
+    buildCommand: pip install -r backend/requirements.lock
+    startCommand: uvicorn backend.ticket_api.main:create_app --factory --host 0.0.0.0 --port $PORT --no-access-log
+    healthCheckPath: /health
+    autoDeployTrigger: "off"
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.9
+      - key: APP_MODE
+        value: hosted
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_MODEL
+        value: gpt-4.1-mini
+      - key: ENABLE_EMBEDDINGS
+        value: "false"

@@ -32,7 +32,10 @@ def eligible(source, filters, now):
 
 def ranked(source, score, query):
     overlap = sorted(tokens(query) & tokens(source['title'] + ' ' + source['text']))
-    return copy.deepcopy(source) | {'score': round(float(score), 6), 'relation': 'related_candidate',
+    codes = lambda text: set(re.findall(r'\b[A-Z]{2,8}-\d{2,6}\b', text.upper()))
+    possible_duplicate = source['source_type'] == 'ticket' and bool(codes(query) & codes(source['text']))
+    return copy.deepcopy(source) | {'score': round(float(score), 6), 'relation': 'possible_duplicate' if possible_duplicate else 'related_candidate',
+                                   'duplicate_basis': 'Shared error code; incident identity must be confirmed by an analyst.' if possible_duplicate else None,
                                    'relevance_reason': 'Shared terms: ' + ', '.join(overlap) if overlap else 'Semantic similarity; verify applicability.'}
 
 
@@ -60,6 +63,9 @@ class MemoryStore:
         with self.lock:
             self.rows[table][row['id']] = copy.deepcopy(row)
         return row
+
+    def ready(self):
+        return bool(self.sources)
 
     def get(self, table, row_id):
         with self.lock:
@@ -126,6 +132,10 @@ class PostgresStore:
                          (row['id'], row.get('session_id', row['id']), Jsonb(row)))
         return row
 
+    def ready(self):
+        with self.connection() as conn:
+            return bool(conn.execute('SELECT EXISTS(SELECT 1 FROM evidence_sources)').fetchone()[0])
+
     def get(self, table, row_id):
         from psycopg import sql
         assert table in TABLES
@@ -183,9 +193,9 @@ class PostgresStore:
             CASE WHEN %s::vector IS NULL THEN NULL ELSE 1-(embedding <=> %s::vector) END AS semantic
           FROM evidence_sources WHERE ''' + ' AND '.join(predicates) + '''
         ), lexical AS (
-          SELECT id, row_number() OVER (ORDER BY lexical DESC,id) AS rank FROM allowed WHERE lexical>0 LIMIT 50
+          SELECT id, row_number() OVER (PARTITION BY payload->>'source_type' ORDER BY lexical DESC,id) AS rank FROM allowed WHERE lexical>0
         ), semantic AS (
-          SELECT id, row_number() OVER (ORDER BY semantic DESC,id) AS rank FROM allowed WHERE semantic>0.55 LIMIT 50
+          SELECT id, row_number() OVER (PARTITION BY payload->>'source_type' ORDER BY semantic DESC,id) AS rank FROM allowed WHERE semantic>0.55
         ), scored AS (SELECT a.payload, a.id, COALESCE(1.0/(60+l.rank),0)+COALESCE(1.0/(60+s.rank),0) AS score
           FROM allowed a LEFT JOIN lexical l USING(id) LEFT JOIN semantic s USING(id)
           WHERE l.id IS NOT NULL OR s.id IS NOT NULL), grouped AS (

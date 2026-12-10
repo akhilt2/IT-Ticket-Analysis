@@ -86,8 +86,9 @@ def import_zip(path):
         'source_count':len(sources),'articles_by_approval':dict(Counter(a['approval_status'] for a in articles)),
         'applications':sorted({t['application'] for t in tickets if t['dataset_split']=='Historical'}),
         'historical_index_rule':'Historical AND Resolved; availability is resolved_at; Normal visibility only at query time',
-        'labels_in_runtime':False,'synthetic':True}
+        'heldout_labels_in_runtime':False,'synthetic':True}
     (destination/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
+    (ROOT/'frontend/src/lib/catalog.json').write_text(json.dumps(manifest['applications'],indent=2)+'\n')
     print(json.dumps(manifest,indent=2))
 
 

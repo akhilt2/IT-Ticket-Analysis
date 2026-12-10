@@ -30,7 +30,7 @@ def test_durable_session_scoped_workflow(store):
     client = TestClient(create_app(store=store))
     token = client.post('/api/v1/sessions').json()['token']
     client.headers['Authorization'] = 'Bearer ' + token
-    body = dict(title='VPN unavailable', description='VPN connection fails with 809', application='VPN', environment='prod')
+    body = dict(title='VPN unavailable', description='Private sites are unreachable. The profile still lists the previous gateway.', application='VPN Client', application_version='5.2', environment='prod')
     created = client.post('/api/v1/tickets', json=body, headers={'Idempotency-Key':'ticket-pg-001'})
     assert created.status_code == 201, created.text
     tid = created.json()['id']
@@ -47,7 +47,7 @@ def test_durable_session_scoped_workflow(store):
         assert persisted['recommended_at'] is not None
         audit = reconnected.get(f"/api/v1/analyses/{response.json()['id']}/audit")
         assert audit.status_code == 200
-        assert audit.json()['analysis']['kb_matches'][0]['version'] == '1'
+        assert audit.json()['analysis']['kb_matches'][0]['version'] == '2025-12-18'
         reconnected.headers['Authorization'] = 'Bearer ' + reconnected.post('/api/v1/sessions').json()['token']
         assert reconnected.get(f'/api/v1/tickets/{tid}').status_code == 404
     finally:
@@ -80,18 +80,19 @@ def test_concurrent_idempotency_and_rollback(store):
 
 def test_filtered_lexical_and_vector_search(store):
     now = datetime(2026,12,10,tzinfo=timezone.utc)
-    hits = store.search('VPN connection 809', {'environment':'prod'}, now)
-    assert {h['id'] for h in hits} >= {'KB-VPN','HIST-VPN'}
-    assert store.search('VPN 809', {'environment':'dev'}, now) == []
-    assert store.search('VPN 809', {'date_from':'2026-02-01'}, now) == []
+    hits = store.search('private sites previous gateway', {'application':'VPN Client', 'environment':'prod'}, now)
+    assert 'KB0001' in {h['id'] for h in hits}
+    assert any(h['source_type']=='ticket' for h in hits)
+    assert store.search('private sites gateway', {'application':'nonexistent'}, now) == []
+    assert store.search('private sites gateway', {'date_from':'2027-01-01'}, now) == []
     # A synthetic unit vector verifies the SQL branch/dimension contract, not embedding quality.
     vector = [1.0] + [0.0] * 1535
     import json
     with store.connection() as conn:
-        conn.execute("UPDATE evidence_sources SET embedding=%s::vector, embedding_model='text-embedding-3-small' WHERE id='KB-VPN'", (json.dumps(vector),))
+        conn.execute("UPDATE evidence_sources SET embedding=%s::vector, embedding_model='text-embedding-3-small' WHERE id='KB0001'", (json.dumps(vector),))
     semantic = store.search('unmatchedword', {}, now, vector)
-    assert semantic[0]['id'] == 'KB-VPN'
-    assert store.search('unmatchedword', {'environment':'dev'}, now, vector) == []
+    assert semantic[0]['id'] == 'KB0001'
+    assert store.search('unmatchedword', {'application':'nonexistent'}, now, vector) == []
 
 
 def test_database_prevents_cross_session_link(store):
@@ -102,3 +103,14 @@ def test_database_prevents_cross_session_link(store):
     ticket = store.save('tickets', {'id':str(uuid4()),'session_id':one})
     with pytest.raises(psycopg.errors.ForeignKeyViolation):
         store.save('analyses', {'id':str(uuid4()),'session_id':two,'ticket_id':ticket['id']})
+
+
+def test_runtime_role_cannot_change_schema_or_evidence(store):
+    import psycopg
+    with store.connection() as conn, conn.transaction():
+        conn.execute('SET LOCAL ROLE ticket_api')
+        assert conn.execute('SELECT count(*) FROM evidence_sources').fetchone()[0]>=1048
+        assert conn.execute('SELECT count(*) FROM tickets').fetchone()[0]>=0
+        with pytest.raises(psycopg.errors.InsufficientPrivilege):
+            with conn.transaction():
+                conn.execute("DELETE FROM evidence_sources WHERE id='KB0001'")

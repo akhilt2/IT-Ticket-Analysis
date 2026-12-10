@@ -99,3 +99,35 @@ def test_anonymous_reads_and_invalid_input_are_rejected():
     assert c.get('/api/v1/tickets').status_code == 401
     c.headers.pop('Authorization')
     assert c.get('/api/v1/tickets').status_code == 401
+
+
+def test_context_update_preserves_lifecycle_and_snapshot():
+    c, _, _ = app_client()
+    ticket = create_ticket(c).json()
+    url=f"/api/v1/tickets/{ticket['id']}"
+    before=c.post(url+'/analyses',json={},headers={'Idempotency-Key':'snapshot-before'}).json()
+    context={'application':'VPN Client','application_version':'5.2','environment':'prod','impact':'high','urgency':'medium'}
+    updated=c.post(url+'/context',json=context,headers={'Idempotency-Key':'context-update-01'})
+    assert updated.status_code==200
+    assert updated.json()['created_at']==ticket['created_at']
+    audit=c.get(f"/api/v1/analyses/{before['id']}/audit").json()
+    assert audit['analysis']['input_snapshot']['application']=='VPN'
+    assert audit['ticket']['application']=='VPN Client'
+
+
+def test_redaction_covers_metadata_feedback_and_outcome_notes():
+    c, _, _ = app_client()
+    t=create_ticket(c,application='user@example.com',description='VPN error 809 password: supersecret').json()
+    assert 'supersecret' not in str(t) and 'user@example.com' not in str(t)
+    run=c.post(f"/api/v1/tickets/{t['id']}/analyses",json={},headers={'Idempotency-Key':'redact-analysis'}).json()
+    c.post(f"/api/v1/analyses/{run['id']}/feedback",json={'target_type':'classification','target_id':'classification','verdict':'incorrect','comment':'Contact user@example.com'},headers={'Idempotency-Key':'redact-feedback'})
+    c.post(f"/api/v1/tickets/{t['id']}/outcomes",json={'event':'resolved','verification_note':'Verified for user@example.com','simulated':True},headers={'Idempotency-Key':'redact-outcome'})
+    audit=c.get(f"/api/v1/analyses/{run['id']}/audit").json()
+    assert 'user@example.com' not in str(audit)
+
+
+def test_health_fails_when_no_evidence_is_available():
+    from backend.ticket_api.main import create_app
+    from backend.ticket_api.storage import MemoryStore
+    c=TestClient(create_app(store=MemoryStore(sources=[])))
+    assert c.get('/health').status_code==503

@@ -21,8 +21,13 @@ def seed(url, embed=False):
             source = clean(source)
             vector = provider.embed(source['title'] + ' ' + source['text']) if provider else None
             connection.execute('''INSERT INTO evidence_sources(id,payload,embedding,embedding_model) VALUES (%s,%s,%s::vector,%s)
-                ON CONFLICT(id) DO UPDATE SET payload=EXCLUDED.payload, embedding=EXCLUDED.embedding,
-                embedding_model=EXCLUDED.embedding_model''',
+                ON CONFLICT(id) DO UPDATE SET payload=EXCLUDED.payload,
+                embedding=CASE WHEN EXCLUDED.embedding IS NOT NULL THEN EXCLUDED.embedding
+                    WHEN evidence_sources.payload->>'text'=EXCLUDED.payload->>'text' AND evidence_sources.payload->>'title'=EXCLUDED.payload->>'title'
+                    THEN evidence_sources.embedding ELSE NULL END,
+                embedding_model=CASE WHEN EXCLUDED.embedding IS NOT NULL THEN EXCLUDED.embedding_model
+                    WHEN evidence_sources.payload->>'text'=EXCLUDED.payload->>'text' AND evidence_sources.payload->>'title'=EXCLUDED.payload->>'title'
+                    THEN evidence_sources.embedding_model ELSE NULL END''',
                 (source['id'], Jsonb(source), json.dumps(vector) if vector else None, provider.embedding_model if provider else None))
     print(f'Loaded {len(demo_sources())} synthetic sources; embeddings={embed}')
 

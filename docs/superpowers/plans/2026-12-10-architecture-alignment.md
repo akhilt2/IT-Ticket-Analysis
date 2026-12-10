@@ -7,17 +7,17 @@ Spec: the conversation's approved architecture and docs/REQUIREMENTS_AUDIT.md. U
 ## Constraints
 
 - GitHub operations use gh. Every commit uses git commit -S with a clear message.
-- Keep original project folder untouched; work on the new clone's feature branch.
+- User updated destination: continue in akhilt2/IT-Ticket-Analysis on akhil; checkpoint signed and pushed.
 - No privileged remediation or automatic closure; no undisclosed simulated MTTR or performance claims.
 - Hosted mode must fail closed if database/session configuration is absent; demo memory mode explicit.
 - Use per-session access, idempotent writes, source versions, independent outcome events and labelled uncertainty.
 
 ## Tasks
 
-- [ ] 1. Add failing lifecycle/API tests: session isolation, feedback target validation, duplicate submissions, manual/assisted timing and reopened outcomes. Implement models, storage, metrics and routes.
-- [ ] 2. Add failing evidence tests: inaccessible/future/unreviewed sources, missing metadata, unsupported generation, duplicate semantics, provider failures. Implement retrieval, provider and evidence-gated analysis.
-- [ ] 3. Implement PostgreSQL schema, repository, pgvector retrieval, reviewed synthetic demo seed and local integration verification. Prove persistence and constraints against a real local database where available.
-- [ ] 4. Build static Next.js/Tailwind/shadcn interface: ticket create/list, analysis/evidence, feedback, manual workflow, outcomes, metrics and authorized audit. Verify build and browser flow.
+- [x] 1. Add failing lifecycle/API tests: session isolation, feedback target validation, duplicate submissions, manual/assisted timing and reopened outcomes. Implement models, storage, metrics and routes.
+- [x] 2. Add failing evidence tests: inaccessible/future/unreviewed sources, missing metadata, unsupported generation, duplicate semantics, provider failures. Implement retrieval, provider and evidence-gated analysis.
+- [x] 3. Implement PostgreSQL schema, repository, pgvector retrieval, reviewed synthetic demo seed and local integration verification. Prove persistence and constraints against a real local database where available.
+- [x] 4. Build static Next.js/Tailwind/shadcn interface: ticket create/list, analysis/evidence, feedback, manual workflow, outcomes, metrics and authorized audit. Verify build and browser flow.
 - [ ] 5. Add Render/Cloudflare configuration, setup guide, correct evaluation and examples; run all applicable checks, review the final diff and fix material failures.
 
 ## Review focus
@@ -32,3 +32,5 @@ Spec: the conversation's approved architecture and docs/REQUIREMENTS_AUDIT.md. U
 
 - Baseline: 23 tests passed, 6 skipped because no legacy index exists. No product changes yet.
 - Parallel audit workers unavailable due usage limits; continuing direct inspection and implementation.
+
+- Working checkpoint: 30 PostgreSQL-backed tests pass; Next static build and two Chrome browser workflows pass. Supplied data/evaluation and deployment documentation are implemented; final CI review remains.

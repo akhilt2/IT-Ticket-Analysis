@@ -34,6 +34,6 @@
     "VPN Client"
   ],
   "historical_index_rule": "Historical AND Resolved; availability is resolved_at; Normal visibility only at query time",
-  "labels_in_runtime": false,
+  "heldout_labels_in_runtime": false,
   "synthetic": true
 }

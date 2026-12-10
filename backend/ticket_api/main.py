@@ -77,6 +77,11 @@ def create_app(store=None, clock=None, provider=None):
 
     @app.get('/health')
     def health():
+        try:
+            if not store.ready():
+                raise RuntimeError('Evidence is not seeded')
+        except Exception as exc:
+            raise HTTPException(503, 'Storage or evidence is unavailable') from exc
         return {'status': 'ok', 'storage': store.kind, 'synthetic_only': True, 'ai_configured': provider is not None}
 
     @app.post('/api/v1/sessions', status_code=201)
