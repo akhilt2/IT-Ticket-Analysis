@@ -43,11 +43,11 @@ class Analyzer:
         if self.provider and hasattr(self.provider, 'embed'):
             try:
                 embedding = self.provider.embed(query)
-                if embedding and self.store.kind == 'postgres':
-                    retrieval_mode = 'hybrid'
             except Exception:
                 retrieval_mode = 'lexical (embedding unavailable)'
         hits = self.store.search(query, effective, cutoff, embedding=embedding)
+        if embedding and self.store.kind == 'postgres':
+            retrieval_mode = 'hybrid' if any(h.get('semantic_match') for h in hits) else 'lexical (no semantic matches)'
         candidates = [h for h in hits if h.get('reviewed') and h.get('steps') and
                       (h['source_type'] == 'kb' or h.get('status') == 'resolved') and
                       tokens(query) & tokens(h['title'] + ' ' + h['text']) and

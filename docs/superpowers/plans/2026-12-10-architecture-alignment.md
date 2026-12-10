@@ -18,7 +18,7 @@ Spec: the conversation's approved architecture and docs/REQUIREMENTS_AUDIT.md. U
 - [x] 2. Add failing evidence tests: inaccessible/future/unreviewed sources, missing metadata, unsupported generation, duplicate semantics, provider failures. Implement retrieval, provider and evidence-gated analysis.
 - [x] 3. Implement PostgreSQL schema, repository, pgvector retrieval, reviewed synthetic demo seed and local integration verification. Prove persistence and constraints against a real local database where available.
 - [x] 4. Build static Next.js/Tailwind/shadcn interface: ticket create/list, analysis/evidence, feedback, manual workflow, outcomes, metrics and authorized audit. Verify build and browser flow.
-- [ ] 5. Add Render/Cloudflare configuration, setup guide, correct evaluation and examples; run all applicable checks, review the final diff and fix material failures.
+- [x] 5. Add Render/Cloudflare configuration, setup guide, correct evaluation and examples; run all applicable checks, review the final diff and fix material failures.
 
 ## Review focus
 
@@ -34,3 +34,4 @@ Spec: the conversation's approved architecture and docs/REQUIREMENTS_AUDIT.md. U
 - Parallel audit workers unavailable due usage limits; continuing direct inspection and implementation.
 
 - Working checkpoint: 30 PostgreSQL-backed tests pass; Next static build and two Chrome browser workflows pass. Supplied data/evaluation and deployment documentation are implemented; final CI review remains.
+- Final review: checkpoint GitHub CI passed both jobs. Retrieval reporting now requires actual semantic contribution, vector tests roll back temporary data, and the backend suite passes 31 tests. Validation/test reports refreshed for both retrieval implementations; cloud rollout and exact BoardUI integration await external inputs listed in the implementation status.

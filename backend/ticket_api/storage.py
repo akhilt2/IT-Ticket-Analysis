@@ -196,12 +196,12 @@ class PostgresStore:
           SELECT id, row_number() OVER (PARTITION BY payload->>'source_type' ORDER BY lexical DESC,id) AS rank FROM allowed WHERE lexical>0
         ), semantic AS (
           SELECT id, row_number() OVER (PARTITION BY payload->>'source_type' ORDER BY semantic DESC,id) AS rank FROM allowed WHERE semantic>0.55
-        ), scored AS (SELECT a.payload, a.id, COALESCE(1.0/(60+l.rank),0)+COALESCE(1.0/(60+s.rank),0) AS score
+        ), scored AS (SELECT a.payload, a.id, s.id IS NOT NULL AS semantic_match, COALESCE(1.0/(60+l.rank),0)+COALESCE(1.0/(60+s.rank),0) AS score
           FROM allowed a LEFT JOIN lexical l USING(id) LEFT JOIN semantic s USING(id)
           WHERE l.id IS NOT NULL OR s.id IS NOT NULL), grouped AS (
           SELECT *, row_number() OVER (PARTITION BY payload->>'source_type' ORDER BY score DESC,id) AS group_rank FROM scored
-        ) SELECT payload,score FROM grouped WHERE group_rank<=5 ORDER BY score DESC,id'''
+        ) SELECT payload,score,semantic_match FROM grouped WHERE group_rank<=5 ORDER BY score DESC,id'''
         with self.connection() as conn:
             lexical_query = ' | '.join(sorted(tokens(query)))
             rows = conn.execute(query_sql, [lexical_query, vector, vector, *params]).fetchall()
-        return [ranked(row[0], row[1], query) for row in rows]
+        return [ranked(row[0], row[1], query) | {'semantic_match': row[2]} for row in rows]

@@ -78,7 +78,7 @@ def test_concurrent_idempotency_and_rollback(store):
     assert len(store.list('tickets',sid)) == 1
 
 
-def test_filtered_lexical_and_vector_search(store):
+def test_filtered_lexical_and_vector_search(store, monkeypatch):
     now = datetime(2026,12,10,tzinfo=timezone.utc)
     hits = store.search('private sites previous gateway', {'application':'VPN Client', 'environment':'prod'}, now)
     assert 'KB0001' in {h['id'] for h in hits}
@@ -88,11 +88,35 @@ def test_filtered_lexical_and_vector_search(store):
     # A synthetic unit vector verifies the SQL branch/dimension contract, not embedding quality.
     vector = [1.0] + [0.0] * 1535
     import json
-    with store.connection() as conn:
+    with store.connection() as conn, conn.transaction(force_rollback=True), monkeypatch.context() as patch:
+        patch.setattr(store.local, 'connection', conn, raising=False)
         conn.execute("UPDATE evidence_sources SET embedding=%s::vector, embedding_model='text-embedding-3-small' WHERE id='KB0001'", (json.dumps(vector),))
-    semantic = store.search('unmatchedword', {}, now, vector)
-    assert semantic[0]['id'] == 'KB0001'
-    assert store.search('unmatchedword', {'application':'nonexistent'}, now, vector) == []
+        semantic = store.search('unmatchedword', {}, now, vector)
+        assert semantic[0]['id'] == 'KB0001'
+        assert semantic[0]['semantic_match'] is True
+        assert store.search('unmatchedword', {'application':'nonexistent'}, now, vector) == []
+
+
+def test_retrieval_label_requires_semantic_contribution(store, monkeypatch):
+    import json
+    from backend.ticket_api.analysis import Analyzer
+    vector = [1.0] + [0.0] * 1535
+    class Provider:
+        def embed(self, query):
+            return vector
+        def generate(self, *args):
+            return {'recommendations': []}, 'test', 'fake'
+    ticket = {'description': 'VPN private sites previous gateway', 'application': 'VPN Client', 'environment': 'prod'}
+    now = datetime(2026,12,10,tzinfo=timezone.utc)
+    with store.connection() as conn, conn.transaction(force_rollback=True), monkeypatch.context() as patch:
+        patch.setattr(store.local, 'connection', conn, raising=False)
+        conn.execute("UPDATE evidence_sources SET embedding=NULL WHERE payload->>'application'='VPN Client'")
+        analyzer = Analyzer(store, Provider())
+        lexical = analyzer.analyze(ticket, {}, now)
+        assert lexical['kb_matches']
+        assert lexical['retrieval_mode'] == 'lexical (no semantic matches)'
+        conn.execute("UPDATE evidence_sources SET embedding=%s::vector WHERE id='KB0001'", (json.dumps(vector),))
+        assert analyzer.analyze(ticket, {}, now)['retrieval_mode'] == 'hybrid'
 
 
 def test_database_prevents_cross_session_link(store):

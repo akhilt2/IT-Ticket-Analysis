@@ -2,7 +2,7 @@
   "split": "test",
   "mode": "postgres-lexical",
   "policy_version": "supplied-dataset-v1",
-  "policy_sha256": "eba3f929ec7c18fe28bcdfd88485d753d2488926f533966bdbd3dc0bc50c2b70",
+  "policy_sha256": "f8fc00743fb20a97ba10243f1af53ba58f23b5bb2e793997eec6e48ed80bbd55",
   "input_rows": 200,
   "evaluated_normal_rows": 171,
   "restricted_rows_excluded": 29,
@@ -25,7 +25,7 @@
   },
   "recommendation_abstention_rate": 0.45614035087719296,
   "exact_citation_rate": 1.0,
-  "mean_analysis_ms": 3.4653508771929826,
+  "mean_analysis_ms": 3.4159122807017543,
   "case_slices": {
     "clarification needed": {
       "count": 18,
@@ -83,7 +83,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 18.52,
+      "latency_ms": 14.029,
       "result": {
         "classification": {
           "category": "Network",
@@ -177,7 +177,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 5.865,
+      "latency_ms": 5.723,
       "result": {
         "classification": {
           "category": "Network",
@@ -268,7 +268,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 2.889,
+      "latency_ms": 3.174,
       "result": {
         "classification": {
           "category": "Network",
@@ -361,7 +361,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 2.611,
+      "latency_ms": 2.806,
       "result": {
         "classification": {
           "category": "Network",
@@ -411,7 +411,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 4.156,
+      "latency_ms": 4.519,
       "result": {
         "classification": {
           "category": "Network",
@@ -505,7 +505,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 2.876,
+      "latency_ms": 2.687,
       "result": {
         "classification": {
           "category": "Network",
@@ -556,7 +556,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 2.673,
+      "latency_ms": 2.658,
       "result": {
         "classification": {
           "category": "Network",
@@ -608,7 +608,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 2.91,
+      "latency_ms": 3.88,
       "result": {
         "classification": {
           "category": "Network",
@@ -698,7 +698,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 3.665,
+      "latency_ms": 2.902,
       "result": {
         "classification": {
           "category": "Network",
@@ -751,7 +751,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 3.215,
+      "latency_ms": 3.282,
       "result": {
         "classification": {
           "category": "Network",
@@ -845,7 +845,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 2.3,
+      "latency_ms": 4.025,
       "result": {
         "classification": {
           "category": "Network",
@@ -936,7 +936,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 3.026,
+      "latency_ms": 3.246,
       "result": {
         "classification": {
           "category": "Network",
@@ -1034,7 +1034,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 2.963,
+      "latency_ms": 2.57,
       "result": {
         "classification": {
           "category": "Network",
@@ -1092,7 +1092,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 3.401,
+      "latency_ms": 5.288,
       "result": {
         "classification": {
           "category": "Network",
@@ -1187,7 +1187,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 2.266,
+      "latency_ms": 2.549,
       "result": {
         "classification": {
           "category": "Network",
@@ -1282,7 +1282,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 2.799,
+      "latency_ms": 2.595,
       "result": {
         "classification": {
           "category": "Network",
@@ -1382,7 +1382,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 3.044,
+      "latency_ms": 3.077,
       "result": {
         "classification": {
           "category": "Network",
@@ -1477,7 +1477,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 2.767,
+      "latency_ms": 3.123,
       "result": {
         "classification": {
           "category": "Network",
@@ -1573,7 +1573,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 2.357,
+      "latency_ms": 3.337,
       "result": {
         "classification": {
           "category": "Network",
@@ -1675,7 +1675,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 3.076,
+      "latency_ms": 2.134,
       "result": {
         "classification": {
           "category": "Network",
@@ -1766,7 +1766,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 3.145,
+      "latency_ms": 4.289,
       "result": {
         "classification": {
           "category": "Network",
@@ -1866,7 +1866,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 3.6,
+      "latency_ms": 3.407,
       "result": {
         "classification": {
           "category": "Network",
@@ -1924,7 +1924,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 5.694,
+      "latency_ms": 4.128,
       "result": {
         "classification": {
           "category": "Network",
@@ -2022,7 +2022,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 3.071,
+      "latency_ms": 3.903,
       "result": {
         "classification": {
           "category": "Network",
@@ -2123,7 +2123,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 3.153,
+      "latency_ms": 3.27,
       "result": {
         "classification": {
           "category": "Network",
@@ -2212,7 +2212,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 3.037,
+      "latency_ms": 2.681,
       "result": {
         "classification": {
           "category": "Network",
@@ -2302,7 +2302,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 3.703,
+      "latency_ms": 4.11,
       "result": {
         "classification": {
           "category": "Network",
@@ -2399,7 +2399,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 2.912,
+      "latency_ms": 2.851,
       "result": {
         "classification": {
           "category": "Identity",
@@ -2501,7 +2501,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 2.185,
+      "latency_ms": 2.3,
       "result": {
         "classification": {
           "category": "Identity",
@@ -2600,7 +2600,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 3.972,
+      "latency_ms": 2.942,
       "result": {
         "classification": {
           "category": "Identity",
@@ -2700,7 +2700,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 2.987,
+      "latency_ms": 3.705,
       "result": {
         "classification": {
           "category": "Identity",
@@ -2749,7 +2749,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 4.199,
+      "latency_ms": 4.167,
       "result": {
         "classification": {
           "category": "Identity",
@@ -2849,7 +2849,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 3.619,
+      "latency_ms": 3.272,
       "result": {
         "classification": {
           "category": "Identity",
@@ -2944,7 +2944,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 2.924,
+      "latency_ms": 3.982,
       "result": {
         "classification": {
           "category": "Identity",
@@ -3044,7 +3044,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 3.068,
+      "latency_ms": 3.003,
       "result": {
         "classification": {
           "category": "Identity",
@@ -3135,7 +3135,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 3.543,
+      "latency_ms": 3.26,
       "result": {
         "classification": {
           "category": "Identity",
@@ -3237,7 +3237,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 2.837,
+      "latency_ms": 4.264,
       "result": {
         "classification": {
           "category": "Identity",
@@ -3339,7 +3339,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 2.199,
+      "latency_ms": 2.383,
       "result": {
         "classification": {
           "category": "Identity",
@@ -3438,7 +3438,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 2.922,
+      "latency_ms": 3.071,
       "result": {
         "classification": {
           "category": "Identity",
@@ -3533,7 +3533,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 3.859,
+      "latency_ms": 4.172,
       "result": {
         "classification": {
           "category": "Identity",
@@ -3591,7 +3591,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 5.583,
+      "latency_ms": 5.546,
       "result": {
         "classification": {
           "category": "Identity",
@@ -3686,7 +3686,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 2.906,
+      "latency_ms": 3.003,
       "result": {
         "classification": {
           "category": "Identity",
@@ -3782,7 +3782,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 3.368,
+      "latency_ms": 4.003,
       "result": {
         "classification": {
           "category": "Identity",
@@ -3842,7 +3842,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 3.207,
+      "latency_ms": 3.03,
       "result": {
         "classification": {
           "category": "Identity",
@@ -3938,7 +3938,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 3.826,
+      "latency_ms": 3.607,
       "result": {
         "classification": {
           "category": "Identity",
@@ -4037,7 +4037,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 2.784,
+      "latency_ms": 3.475,
       "result": {
         "classification": {
           "category": "Identity",
@@ -4100,7 +4100,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 2.171,
+      "latency_ms": 2.257,
       "result": {
         "classification": {
           "category": "Identity",
@@ -4159,7 +4159,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 2.781,
+      "latency_ms": 2.782,
       "result": {
         "classification": {
           "category": "Identity",
@@ -4254,7 +4254,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 4.191,
+      "latency_ms": 2.861,
       "result": {
         "classification": {
           "category": "Identity",
@@ -4318,7 +4318,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 4.923,
+      "latency_ms": 5.207,
       "result": {
         "classification": {
           "category": "Identity",
@@ -4419,7 +4419,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 3.239,
+      "latency_ms": 3.03,
       "result": {
         "classification": {
           "category": "Identity",
@@ -4474,7 +4474,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 3.321,
+      "latency_ms": 2.904,
       "result": {
         "classification": {
           "category": "Identity",
@@ -4528,7 +4528,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 3.486,
+      "latency_ms": 4.13,
       "result": {
         "classification": {
           "category": "Identity",
@@ -4621,7 +4621,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 3.428,
+      "latency_ms": 3.249,
       "result": {
         "classification": {
           "category": "Identity",
@@ -4680,7 +4680,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 3.077,
+      "latency_ms": 2.486,
       "result": {
         "classification": {
           "category": "Collaboration",
@@ -4778,7 +4778,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 2.592,
+      "latency_ms": 2.595,
       "result": {
         "classification": {
           "category": "Collaboration",
@@ -4870,7 +4870,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 3.139,
+      "latency_ms": 2.915,
       "result": {
         "classification": {
           "category": "Collaboration",
@@ -4963,7 +4963,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 2.762,
+      "latency_ms": 2.491,
       "result": {
         "classification": {
           "category": "Collaboration",
@@ -5013,7 +5013,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 5.309,
+      "latency_ms": 6.082,
       "result": {
         "classification": {
           "category": "Collaboration",
@@ -5106,7 +5106,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 3.095,
+      "latency_ms": 3.138,
       "result": {
         "classification": {
           "category": "Collaboration",
@@ -5167,7 +5167,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 3.136,
+      "latency_ms": 3.014,
       "result": {
         "classification": {
           "category": "Collaboration",
@@ -5224,7 +5224,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 3.424,
+      "latency_ms": 3.901,
       "result": {
         "classification": {
           "category": "Collaboration",
@@ -5318,7 +5318,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 3.576,
+      "latency_ms": 3.035,
       "result": {
         "classification": {
           "category": "Collaboration",
@@ -5378,7 +5378,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 2.563,
+      "latency_ms": 2.613,
       "result": {
         "classification": {
           "category": "Collaboration",
@@ -5433,7 +5433,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 2.533,
+      "latency_ms": 3.014,
       "result": {
         "classification": {
           "category": "Collaboration",
@@ -5491,7 +5491,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 2.955,
+      "latency_ms": 3.205,
       "result": {
         "classification": {
           "category": "Collaboration",
@@ -5584,7 +5584,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 3.128,
+      "latency_ms": 3.0,
       "result": {
         "classification": {
           "category": "Collaboration",
@@ -5636,7 +5636,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 5.488,
+      "latency_ms": 4.026,
       "result": {
         "classification": {
           "category": "Collaboration",
@@ -5727,7 +5727,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 2.964,
+      "latency_ms": 3.261,
       "result": {
         "classification": {
           "category": "Collaboration",
@@ -5777,7 +5777,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 2.873,
+      "latency_ms": 2.867,
       "result": {
         "classification": {
           "category": "Collaboration",
@@ -5829,7 +5829,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 4.195,
+      "latency_ms": 3.083,
       "result": {
         "classification": {
           "category": "Collaboration",
@@ -5918,7 +5918,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 3.603,
+      "latency_ms": 4.065,
       "result": {
         "classification": {
           "category": "Collaboration",
@@ -5976,7 +5976,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 2.848,
+      "latency_ms": 2.742,
       "result": {
         "classification": {
           "category": "Collaboration",
@@ -6041,7 +6041,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 2.79,
+      "latency_ms": 2.364,
       "result": {
         "classification": {
           "category": "Collaboration",
@@ -6103,7 +6103,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 3.224,
+      "latency_ms": 3.886,
       "result": {
         "classification": {
           "category": "Collaboration",
@@ -6161,7 +6161,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 2.948,
+      "latency_ms": 2.934,
       "result": {
         "classification": {
           "category": "Collaboration",
@@ -6224,7 +6224,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 5.306,
+      "latency_ms": 3.915,
       "result": {
         "classification": {
           "category": "Collaboration",
@@ -6281,7 +6281,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 3.019,
+      "latency_ms": 4.489,
       "result": {
         "classification": {
           "category": "Collaboration",
@@ -6373,7 +6373,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 3.038,
+      "latency_ms": 3.281,
       "result": {
         "classification": {
           "category": "Collaboration",
@@ -6472,7 +6472,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 3.096,
+      "latency_ms": 2.969,
       "result": {
         "classification": {
           "category": "Collaboration",
@@ -6529,7 +6529,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 3.595,
+      "latency_ms": 4.699,
       "result": {
         "classification": {
           "category": "Collaboration",
@@ -6630,7 +6630,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 2.535,
+      "latency_ms": 2.935,
       "result": {
         "classification": {
           "category": "Endpoint",
@@ -6731,7 +6731,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 2.343,
+      "latency_ms": 2.292,
       "result": {
         "classification": {
           "category": "Endpoint",
@@ -6829,7 +6829,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 3.365,
+      "latency_ms": 4.28,
       "result": {
         "classification": {
           "category": "Endpoint",
@@ -6921,7 +6921,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 3.02,
+      "latency_ms": 3.19,
       "result": {
         "classification": {
           "category": "Endpoint",
@@ -6984,7 +6984,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 4.245,
+      "latency_ms": 5.171,
       "result": {
         "classification": {
           "category": "Endpoint",
@@ -7080,7 +7080,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 3.985,
+      "latency_ms": 4.476,
       "result": {
         "classification": {
           "category": "Endpoint",
@@ -7179,7 +7179,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 3.348,
+      "latency_ms": 3.212,
       "result": {
         "classification": {
           "category": "Endpoint",
@@ -7271,7 +7271,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 2.829,
+      "latency_ms": 2.846,
       "result": {
         "classification": {
           "category": "Endpoint",
@@ -7368,7 +7368,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 4.479,
+      "latency_ms": 5.605,
       "result": {
         "classification": {
           "category": "Endpoint",
@@ -7472,7 +7472,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 2.573,
+      "latency_ms": 2.596,
       "result": {
         "classification": {
           "category": "Endpoint",
@@ -7565,7 +7565,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 2.07,
+      "latency_ms": 2.231,
       "result": {
         "classification": {
           "category": "Endpoint",
@@ -7627,7 +7627,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 3.215,
+      "latency_ms": 4.495,
       "result": {
         "classification": {
           "category": "Endpoint",
@@ -7686,7 +7686,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 3.005,
+      "latency_ms": 2.745,
       "result": {
         "classification": {
           "category": "Endpoint",
@@ -7841,7 +7841,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 3.105,
+      "latency_ms": 3.297,
       "result": {
         "classification": {
           "category": "Endpoint",
@@ -7935,7 +7935,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 3.736,
+      "latency_ms": 3.296,
       "result": {
         "classification": {
           "category": "Endpoint",
@@ -8027,7 +8027,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 2.841,
+      "latency_ms": 2.636,
       "result": {
         "classification": {
           "category": "Endpoint",
@@ -8088,7 +8088,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 3.05,
+      "latency_ms": 4.281,
       "result": {
         "classification": {
           "category": "Endpoint",
@@ -8192,7 +8192,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 2.8,
+      "latency_ms": 2.677,
       "result": {
         "classification": {
           "category": "Endpoint",
@@ -8257,7 +8257,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 2.362,
+      "latency_ms": 2.78,
       "result": {
         "classification": {
           "category": "Endpoint",
@@ -8319,7 +8319,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 2.558,
+      "latency_ms": 3.327,
       "result": {
         "classification": {
           "category": "Endpoint",
@@ -8416,7 +8416,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 3.82,
+      "latency_ms": 3.254,
       "result": {
         "classification": {
           "category": "Endpoint",
@@ -8473,7 +8473,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 3.474,
+      "latency_ms": 3.279,
       "result": {
         "classification": {
           "category": "Endpoint",
@@ -8570,7 +8570,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 3.282,
+      "latency_ms": 4.047,
       "result": {
         "classification": {
           "category": "Endpoint",
@@ -8667,7 +8667,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 3.635,
+      "latency_ms": 3.034,
       "result": {
         "classification": {
           "category": "Endpoint",
@@ -8766,7 +8766,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 3.208,
+      "latency_ms": 2.711,
       "result": {
         "classification": {
           "category": "Endpoint",
@@ -8863,7 +8863,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 3.577,
+      "latency_ms": 5.466,
       "result": {
         "classification": {
           "category": "Endpoint",
@@ -8964,7 +8964,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 2.953,
+      "latency_ms": 2.417,
       "result": {
         "classification": {
           "category": "Business Apps",
@@ -9065,7 +9065,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 2.509,
+      "latency_ms": 2.197,
       "result": {
         "classification": {
           "category": "Business Apps",
@@ -9163,7 +9163,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 2.779,
+      "latency_ms": 3.135,
       "result": {
         "classification": {
           "category": "Business Apps",
@@ -9222,7 +9222,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 2.552,
+      "latency_ms": 2.609,
       "result": {
         "classification": {
           "category": "Business Apps",
@@ -9279,7 +9279,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 5.945,
+      "latency_ms": 3.977,
       "result": {
         "classification": {
           "category": "Business Apps",
@@ -9333,7 +9333,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 3.084,
+      "latency_ms": 3.648,
       "result": {
         "classification": {
           "category": "Business Apps",
@@ -9427,7 +9427,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 3.26,
+      "latency_ms": 3.237,
       "result": {
         "classification": {
           "category": "Business Apps",
@@ -9526,7 +9526,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 3.953,
+      "latency_ms": 3.018,
       "result": {
         "classification": {
           "category": "Business Apps",
@@ -9579,7 +9579,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 3.75,
+      "latency_ms": 3.287,
       "result": {
         "classification": {
           "category": "Business Apps",
@@ -9677,7 +9677,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 2.968,
+      "latency_ms": 2.632,
       "result": {
         "classification": {
           "category": "Business Apps",
@@ -9742,7 +9742,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 2.461,
+      "latency_ms": 2.047,
       "result": {
         "classification": {
           "category": "Business Apps",
@@ -9804,7 +9804,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 2.884,
+      "latency_ms": 3.137,
       "result": {
         "classification": {
           "category": "Business Apps",
@@ -9867,7 +9867,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 3.406,
+      "latency_ms": 3.224,
       "result": {
         "classification": {
           "category": "Business Apps",
@@ -9926,7 +9926,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 3.794,
+      "latency_ms": 3.22,
       "result": {
         "classification": {
           "category": "Business Apps",
@@ -9985,7 +9985,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 2.742,
+      "latency_ms": 2.499,
       "result": {
         "classification": {
           "category": "Business Apps",
@@ -10048,7 +10048,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 3.118,
+      "latency_ms": 3.431,
       "result": {
         "classification": {
           "category": "Business Apps",
@@ -10147,7 +10147,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 3.15,
+      "latency_ms": 2.55,
       "result": {
         "classification": {
           "category": "Business Apps",
@@ -10201,7 +10201,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 5.169,
+      "latency_ms": 2.945,
       "result": {
         "classification": {
           "category": "Business Apps",
@@ -10266,7 +10266,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 3.596,
+      "latency_ms": 3.051,
       "result": {
         "classification": {
           "category": "Business Apps",
@@ -10367,7 +10367,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 3.102,
+      "latency_ms": 2.202,
       "result": {
         "classification": {
           "category": "Business Apps",
@@ -10457,7 +10457,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 2.905,
+      "latency_ms": 2.664,
       "result": {
         "classification": {
           "category": "Business Apps",
@@ -10557,7 +10557,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 4.728,
+      "latency_ms": 3.411,
       "result": {
         "classification": {
           "category": "Business Apps",
@@ -10614,7 +10614,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 4.232,
+      "latency_ms": 3.882,
       "result": {
         "classification": {
           "category": "Business Apps",
@@ -10715,7 +10715,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 5.373,
+      "latency_ms": 2.607,
       "result": {
         "classification": {
           "category": "Business Apps",
@@ -10804,7 +10804,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 3.806,
+      "latency_ms": 2.891,
       "result": {
         "classification": {
           "category": "Business Apps",
@@ -10893,7 +10893,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 4.88,
+      "latency_ms": 3.183,
       "result": {
         "classification": {
           "category": "Business Apps",
@@ -10990,7 +10990,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 3.952,
+      "latency_ms": 3.1,
       "result": {
         "classification": {
           "category": "Business Apps",
@@ -11091,7 +11091,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 3.124,
+      "latency_ms": 3.371,
       "result": {
         "classification": {
           "category": "Platform",
@@ -11153,7 +11153,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 2.445,
+      "latency_ms": 2.404,
       "result": {
         "classification": {
           "category": "Platform",
@@ -11211,7 +11211,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 3.044,
+      "latency_ms": 3.018,
       "result": {
         "classification": {
           "category": "Platform",
@@ -11271,7 +11271,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 3.462,
+      "latency_ms": 3.765,
       "result": {
         "classification": {
           "category": "Platform",
@@ -11328,7 +11328,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 6.138,
+      "latency_ms": 4.513,
       "result": {
         "classification": {
           "category": "Platform",
@@ -11392,7 +11392,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 3.281,
+      "latency_ms": 3.16,
       "result": {
         "classification": {
           "category": "Platform",
@@ -11451,7 +11451,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 3.251,
+      "latency_ms": 3.85,
       "result": {
         "classification": {
           "category": "Platform",
@@ -11514,7 +11514,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 4.18,
+      "latency_ms": 3.39,
       "result": {
         "classification": {
           "category": "Platform",
@@ -11573,7 +11573,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 3.744,
+      "latency_ms": 3.972,
       "result": {
         "classification": {
           "category": "Platform",
@@ -11636,7 +11636,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 3.687,
+      "latency_ms": 3.489,
       "result": {
         "classification": {
           "category": "Platform",
@@ -11733,7 +11733,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 2.491,
+      "latency_ms": 3.117,
       "result": {
         "classification": {
           "category": "Platform",
@@ -11824,7 +11824,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 3.46,
+      "latency_ms": 6.171,
       "result": {
         "classification": {
           "category": "Platform",
@@ -11880,7 +11880,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 4.831,
+      "latency_ms": 2.798,
       "result": {
         "classification": {
           "category": "Platform",
@@ -11936,7 +11936,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 2.908,
+      "latency_ms": 4.444,
       "result": {
         "classification": {
           "category": "Platform",
@@ -11996,7 +11996,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 3.285,
+      "latency_ms": 4.347,
       "result": {
         "classification": {
           "category": "Platform",
@@ -12088,7 +12088,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 4.055,
+      "latency_ms": 3.395,
       "result": {
         "classification": {
           "category": "Platform",
@@ -12183,7 +12183,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 3.567,
+      "latency_ms": 3.029,
       "result": {
         "classification": {
           "category": "Platform",
@@ -12240,7 +12240,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 3.198,
+      "latency_ms": 3.896,
       "result": {
         "classification": {
           "category": "Platform",
@@ -12304,7 +12304,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 3.245,
+      "latency_ms": 2.629,
       "result": {
         "classification": {
           "category": "Platform",
@@ -12397,7 +12397,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 2.679,
+      "latency_ms": 3.042,
       "result": {
         "classification": {
           "category": "Platform",
@@ -12495,7 +12495,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 4.024,
+      "latency_ms": 2.653,
       "result": {
         "classification": {
           "category": "Platform",
@@ -12552,7 +12552,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 3.436,
+      "latency_ms": 2.734,
       "result": {
         "classification": {
           "category": "Platform",
@@ -12609,7 +12609,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 4.66,
+      "latency_ms": 4.216,
       "result": {
         "classification": {
           "category": "Platform",
@@ -12667,7 +12667,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 3.282,
+      "latency_ms": 3.271,
       "result": {
         "classification": {
           "category": "Platform",
@@ -12764,7 +12764,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 3.356,
+      "latency_ms": 3.048,
       "result": {
         "classification": {
           "category": "Platform",
@@ -12863,7 +12863,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 3.398,
+      "latency_ms": 3.22,
       "result": {
         "classification": {
           "category": "Platform",
@@ -12954,7 +12954,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 3.654,
+      "latency_ms": 3.727,
       "result": {
         "classification": {
           "category": "Platform",
@@ -13017,7 +13017,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 2.829,
+      "latency_ms": 2.799,
       "result": {
         "classification": {
           "category": "Platform",
@@ -13079,7 +13079,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 2.514,
+      "latency_ms": 3.569,
       "result": {
         "classification": {
           "category": "Platform",
@@ -13141,7 +13141,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 3.287,
+      "latency_ms": 3.275,
       "result": {
         "classification": {
           "category": "Platform",
@@ -13198,7 +13198,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 2.907,
+      "latency_ms": 2.72,
       "result": {
         "classification": {
           "category": "Platform",
@@ -13258,7 +13258,7 @@
       "paths": 1,
       "steps": 3,
       "exact_cited_steps": 3,
-      "latency_ms": 5.403,
+      "latency_ms": 4.181,
       "result": {
         "classification": {
           "category": "Platform",
@@ -13352,7 +13352,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 2.995,
+      "latency_ms": 2.868,
       "result": {
         "classification": {
           "category": "Platform",
@@ -13405,7 +13405,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 3.065,
+      "latency_ms": 2.843,
       "result": {
         "classification": {
           "category": "Platform",
@@ -13464,7 +13464,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 3.893,
+      "latency_ms": 2.865,
       "result": {
         "classification": {
           "category": "Platform",
@@ -13521,7 +13521,7 @@
       "paths": 0,
       "steps": 0,
       "exact_cited_steps": 0,
-      "latency_ms": 3.123,
+      "latency_ms": 4.389,
       "result": {
         "classification": {
           "category": "Platform",
