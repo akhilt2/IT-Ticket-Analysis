@@ -1,0 +1,17 @@
+# Local credentials and environment configuration
+.env
+.env.*
+!.env.example
+.aws/
+
+# Local agent configuration
+.agents/
+.codex/
+
+# Operating system and temporary files
+.DS_Store
+Thumbs.db
+*.log
+*.swp
+*.swo
+*~
