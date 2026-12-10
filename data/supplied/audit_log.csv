@@ -1,0 +1,1 @@
+"run_id","timestamp","ticket_id","input_text","predicted_category","predicted_subcategory","predicted_priority","confidence","top_matches","recommendation","low_confidence_flag","reviewer_decision","processing_time_ms","diagnostic_questions","diagnostic_answers","detected_conflicts","escalation_reason","evidence_ids","resolved_at","resolution_outcome"
