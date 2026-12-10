@@ -17,7 +17,7 @@ services:
       - key: DATABASE_URL
         sync: false
       - key: CORS_ORIGINS
-        value: https://relay.devyansh.tech
+        value: https://relay.devyansh.tech,https://it-ticket-analysis.akhilneelamparambil.workers.dev
       - key: OPENAI_API_KEY
         sync: false
       - key: OPENAI_MODEL
