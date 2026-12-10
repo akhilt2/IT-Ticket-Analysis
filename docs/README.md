@@ -2,7 +2,11 @@
 
 This folder holds the project documentation as the hackathon work develops.
 
-The project is being initialized. The problem statement, implementation, and technology stack have not been defined yet.
+The problem statement is **Intelligent IT Ticket Analysis and Resolution Assistant**. The team is preparing the design for a four-hour hackathon implementation and live deployment.
+
+## Solution proposal
+
+Start with the [design submission and execution plan](solution-plan.md), covering architecture, technology choices, data, evaluation, team responsibilities and decision rationale. The application has not been implemented yet.
 
 ## Team workflow
 

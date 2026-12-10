@@ -4,8 +4,9 @@ Project workspace for the HCLTech Hackathon.
 
 ## Status
 
-The repository is initialized with a documentation starter. The problem statement,
-requirements, technology stack, and implementation are still to be defined.
+The project is an **Intelligent IT Ticket Analysis and Resolution Assistant**.
+The [proposed design and four-hour execution plan](docs/solution-plan.md) covers
+architecture, test data, evaluation and decision rationale. Implementation is pending.
 
 ## Documentation
 
