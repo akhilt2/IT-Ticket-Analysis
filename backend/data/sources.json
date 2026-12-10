@@ -1,0 +1,436 @@
+[
+  {
+    "version": "1",
+    "title": "VPN cannot connect with error 809",
+    "text": "VPN cannot connect with error 809",
+    "category": "Network",
+    "subcategory": "VPN",
+    "application": "VPN",
+    "environment": "prod",
+    "status": "resolved",
+    "assignment_group": "Network",
+    "available_at": "2026-01-01T00:00:00+00:00",
+    "created_at": "2026-01-01T00:00:00+00:00",
+    "visibility": "demo",
+    "reviewed": true,
+    "steps": [
+      "Check the approved VPN service status.",
+      "Compare the VPN endpoint and connection profile with the approved configuration.",
+      "Ask the network support owner to review connectivity if error 809 persists."
+    ],
+    "verification": "Verify a synthetic VPN test connection succeeds.",
+    "synthetic": true,
+    "required_terms": [
+      "809"
+    ],
+    "review_note": "Curated synthetic demonstration source; not an organization-approved production runbook.",
+    "id": "KB-VPN",
+    "source_type": "kb"
+  },
+  {
+    "version": "1",
+    "title": "Resolved demonstration: VPN cannot connect with error 809",
+    "text": "VPN cannot connect with error 809",
+    "category": "Network",
+    "subcategory": "VPN",
+    "application": "VPN",
+    "environment": "prod",
+    "status": "resolved",
+    "assignment_group": "Network",
+    "available_at": "2026-01-01T00:00:00+00:00",
+    "created_at": "2026-01-01T00:00:00+00:00",
+    "visibility": "demo",
+    "reviewed": true,
+    "steps": [
+      "Check the approved VPN service status.",
+      "Compare the VPN endpoint and connection profile with the approved configuration.",
+      "Ask the network support owner to review connectivity if error 809 persists."
+    ],
+    "verification": "Verify a synthetic VPN test connection succeeds.",
+    "synthetic": true,
+    "required_terms": [
+      "809"
+    ],
+    "review_note": "Curated synthetic demonstration source; not an organization-approved production runbook.",
+    "id": "HIST-VPN",
+    "source_type": "ticket"
+  },
+  {
+    "version": "1",
+    "title": "DNS name resolution fails with NXDOMAIN",
+    "text": "DNS name resolution fails with NXDOMAIN",
+    "category": "Network",
+    "subcategory": "DNS",
+    "application": "DNS",
+    "environment": "prod",
+    "status": "resolved",
+    "assignment_group": "Network",
+    "available_at": "2026-01-01T00:00:00+00:00",
+    "created_at": "2026-01-01T00:00:00+00:00",
+    "visibility": "demo",
+    "reviewed": true,
+    "steps": [
+      "Compare the requested hostname with the approved service directory.",
+      "Check the approved DNS service status and escalate persistent NXDOMAIN to Network support."
+    ],
+    "verification": "Verify the approved test hostname resolves.",
+    "synthetic": true,
+    "required_terms": [
+      "nxdomain"
+    ],
+    "review_note": "Curated synthetic demonstration source; not an organization-approved production runbook.",
+    "id": "KB-DNS",
+    "source_type": "kb"
+  },
+  {
+    "version": "1",
+    "title": "Resolved demonstration: DNS name resolution fails with NXDOMAIN",
+    "text": "DNS name resolution fails with NXDOMAIN",
+    "category": "Network",
+    "subcategory": "DNS",
+    "application": "DNS",
+    "environment": "prod",
+    "status": "resolved",
+    "assignment_group": "Network",
+    "available_at": "2026-01-01T00:00:00+00:00",
+    "created_at": "2026-01-01T00:00:00+00:00",
+    "visibility": "demo",
+    "reviewed": true,
+    "steps": [
+      "Compare the requested hostname with the approved service directory.",
+      "Check the approved DNS service status and escalate persistent NXDOMAIN to Network support."
+    ],
+    "verification": "Verify the approved test hostname resolves.",
+    "synthetic": true,
+    "required_terms": [
+      "nxdomain"
+    ],
+    "review_note": "Curated synthetic demonstration source; not an organization-approved production runbook.",
+    "id": "HIST-DNS",
+    "source_type": "ticket"
+  },
+  {
+    "version": "1",
+    "title": "Email message delivery fails with mailbox quota exceeded",
+    "text": "Email message delivery fails with mailbox quota exceeded",
+    "category": "Software",
+    "subcategory": "Email",
+    "application": "Email",
+    "environment": "prod",
+    "status": "resolved",
+    "assignment_group": "Messaging",
+    "available_at": "2026-01-01T00:00:00+00:00",
+    "created_at": "2026-01-01T00:00:00+00:00",
+    "visibility": "demo",
+    "reviewed": true,
+    "steps": [
+      "Review mailbox usage against the published quota.",
+      "Ask Messaging support for the approved retention or quota process; preserve required records."
+    ],
+    "verification": "Verify a test email is delivered and the quota warning is cleared.",
+    "synthetic": true,
+    "required_terms": [
+      "quota"
+    ],
+    "review_note": "Curated synthetic demonstration source; not an organization-approved production runbook.",
+    "id": "KB-MAIL",
+    "source_type": "kb"
+  },
+  {
+    "version": "1",
+    "title": "Resolved demonstration: Email message delivery fails with mailbox quota exceeded",
+    "text": "Email message delivery fails with mailbox quota exceeded",
+    "category": "Software",
+    "subcategory": "Email",
+    "application": "Email",
+    "environment": "prod",
+    "status": "resolved",
+    "assignment_group": "Messaging",
+    "available_at": "2026-01-01T00:00:00+00:00",
+    "created_at": "2026-01-01T00:00:00+00:00",
+    "visibility": "demo",
+    "reviewed": true,
+    "steps": [
+      "Review mailbox usage against the published quota.",
+      "Ask Messaging support for the approved retention or quota process; preserve required records."
+    ],
+    "verification": "Verify a test email is delivered and the quota warning is cleared.",
+    "synthetic": true,
+    "required_terms": [
+      "quota"
+    ],
+    "review_note": "Curated synthetic demonstration source; not an organization-approved production runbook.",
+    "id": "HIST-MAIL",
+    "source_type": "ticket"
+  },
+  {
+    "version": "1",
+    "title": "SSO login fails because MFA device was replaced",
+    "text": "SSO login fails because MFA device was replaced",
+    "category": "Access",
+    "subcategory": "Authentication",
+    "application": "SSO",
+    "environment": "prod",
+    "status": "resolved",
+    "assignment_group": "Identity",
+    "available_at": "2026-01-01T00:00:00+00:00",
+    "created_at": "2026-01-01T00:00:00+00:00",
+    "visibility": "demo",
+    "reviewed": true,
+    "steps": [
+      "Confirm identity through the organization-approved support verification procedure.",
+      "Route the verified request to Identity support for the approved MFA recovery workflow."
+    ],
+    "verification": "Verify the user can complete an approved test sign-in.",
+    "synthetic": true,
+    "required_terms": [
+      "mfa"
+    ],
+    "review_note": "Curated synthetic demonstration source; not an organization-approved production runbook.",
+    "id": "KB-MFA",
+    "source_type": "kb"
+  },
+  {
+    "version": "1",
+    "title": "Resolved demonstration: SSO login fails because MFA device was replaced",
+    "text": "SSO login fails because MFA device was replaced",
+    "category": "Access",
+    "subcategory": "Authentication",
+    "application": "SSO",
+    "environment": "prod",
+    "status": "resolved",
+    "assignment_group": "Identity",
+    "available_at": "2026-01-01T00:00:00+00:00",
+    "created_at": "2026-01-01T00:00:00+00:00",
+    "visibility": "demo",
+    "reviewed": true,
+    "steps": [
+      "Confirm identity through the organization-approved support verification procedure.",
+      "Route the verified request to Identity support for the approved MFA recovery workflow."
+    ],
+    "verification": "Verify the user can complete an approved test sign-in.",
+    "synthetic": true,
+    "required_terms": [
+      "mfa"
+    ],
+    "review_note": "Curated synthetic demonstration source; not an organization-approved production runbook.",
+    "id": "HIST-MFA",
+    "source_type": "ticket"
+  },
+  {
+    "version": "1",
+    "title": "Print jobs remain stuck in printer queue",
+    "text": "Print jobs remain stuck in printer queue",
+    "category": "Hardware",
+    "subcategory": "Printing",
+    "application": "Printing",
+    "environment": "prod",
+    "status": "resolved",
+    "assignment_group": "Workplace",
+    "available_at": "2026-01-01T00:00:00+00:00",
+    "created_at": "2026-01-01T00:00:00+00:00",
+    "visibility": "demo",
+    "reviewed": true,
+    "steps": [
+      "Check the printer status and confirm the expected printer is selected.",
+      "Ask Workplace support to inspect the affected queue using the approved printing runbook."
+    ],
+    "verification": "Verify a non-sensitive test page prints successfully.",
+    "synthetic": true,
+    "required_terms": [
+      "queue"
+    ],
+    "review_note": "Curated synthetic demonstration source; not an organization-approved production runbook.",
+    "id": "KB-PRINT",
+    "source_type": "kb"
+  },
+  {
+    "version": "1",
+    "title": "Resolved demonstration: Print jobs remain stuck in printer queue",
+    "text": "Print jobs remain stuck in printer queue",
+    "category": "Hardware",
+    "subcategory": "Printing",
+    "application": "Printing",
+    "environment": "prod",
+    "status": "resolved",
+    "assignment_group": "Workplace",
+    "available_at": "2026-01-01T00:00:00+00:00",
+    "created_at": "2026-01-01T00:00:00+00:00",
+    "visibility": "demo",
+    "reviewed": true,
+    "steps": [
+      "Check the printer status and confirm the expected printer is selected.",
+      "Ask Workplace support to inspect the affected queue using the approved printing runbook."
+    ],
+    "verification": "Verify a non-sensitive test page prints successfully.",
+    "synthetic": true,
+    "required_terms": [
+      "queue"
+    ],
+    "review_note": "Curated synthetic demonstration source; not an organization-approved production runbook.",
+    "id": "HIST-PRINT",
+    "source_type": "ticket"
+  },
+  {
+    "version": "1",
+    "title": "Workstation reports disk space critically low",
+    "text": "Workstation reports disk space critically low",
+    "category": "Hardware",
+    "subcategory": "Storage",
+    "application": "Workstation",
+    "environment": "prod",
+    "status": "resolved",
+    "assignment_group": "Workplace",
+    "available_at": "2026-01-01T00:00:00+00:00",
+    "created_at": "2026-01-01T00:00:00+00:00",
+    "visibility": "demo",
+    "reviewed": true,
+    "steps": [
+      "Review disk usage with the approved workstation diagnostic tool.",
+      "Ask Workplace support to identify approved cleanup candidates; retain user and business records."
+    ],
+    "verification": "Verify free space meets the documented workstation threshold.",
+    "synthetic": true,
+    "required_terms": [
+      "disk"
+    ],
+    "review_note": "Curated synthetic demonstration source; not an organization-approved production runbook.",
+    "id": "KB-DISK",
+    "source_type": "kb"
+  },
+  {
+    "version": "1",
+    "title": "Resolved demonstration: Workstation reports disk space critically low",
+    "text": "Workstation reports disk space critically low",
+    "category": "Hardware",
+    "subcategory": "Storage",
+    "application": "Workstation",
+    "environment": "prod",
+    "status": "resolved",
+    "assignment_group": "Workplace",
+    "available_at": "2026-01-01T00:00:00+00:00",
+    "created_at": "2026-01-01T00:00:00+00:00",
+    "visibility": "demo",
+    "reviewed": true,
+    "steps": [
+      "Review disk usage with the approved workstation diagnostic tool.",
+      "Ask Workplace support to identify approved cleanup candidates; retain user and business records."
+    ],
+    "verification": "Verify free space meets the documented workstation threshold.",
+    "synthetic": true,
+    "required_terms": [
+      "disk"
+    ],
+    "review_note": "Curated synthetic demonstration source; not an organization-approved production runbook.",
+    "id": "HIST-DISK",
+    "source_type": "ticket"
+  },
+  {
+    "version": "1",
+    "title": "ERP client fails to launch with error E204",
+    "text": "ERP client fails to launch with error E204",
+    "category": "Software",
+    "subcategory": "Application",
+    "application": "ERP",
+    "environment": "prod",
+    "status": "resolved",
+    "assignment_group": "Applications",
+    "available_at": "2026-01-01T00:00:00+00:00",
+    "created_at": "2026-01-01T00:00:00+00:00",
+    "visibility": "demo",
+    "reviewed": true,
+    "steps": [
+      "Record the ERP client version and E204 timestamp.",
+      "Compare the client version with the approved compatibility matrix and route incompatible versions to Applications support."
+    ],
+    "verification": "Verify the synthetic ERP test client launches.",
+    "synthetic": true,
+    "required_terms": [
+      "e204"
+    ],
+    "review_note": "Curated synthetic demonstration source; not an organization-approved production runbook.",
+    "id": "KB-ERP",
+    "source_type": "kb"
+  },
+  {
+    "version": "1",
+    "title": "Resolved demonstration: ERP client fails to launch with error E204",
+    "text": "ERP client fails to launch with error E204",
+    "category": "Software",
+    "subcategory": "Application",
+    "application": "ERP",
+    "environment": "prod",
+    "status": "resolved",
+    "assignment_group": "Applications",
+    "available_at": "2026-01-01T00:00:00+00:00",
+    "created_at": "2026-01-01T00:00:00+00:00",
+    "visibility": "demo",
+    "reviewed": true,
+    "steps": [
+      "Record the ERP client version and E204 timestamp.",
+      "Compare the client version with the approved compatibility matrix and route incompatible versions to Applications support."
+    ],
+    "verification": "Verify the synthetic ERP test client launches.",
+    "synthetic": true,
+    "required_terms": [
+      "e204"
+    ],
+    "review_note": "Curated synthetic demonstration source; not an organization-approved production runbook.",
+    "id": "HIST-ERP",
+    "source_type": "ticket"
+  },
+  {
+    "version": "1",
+    "title": "Portal pages are slow with HTTP 504 gateway timeout",
+    "text": "Portal pages are slow with HTTP 504 gateway timeout",
+    "category": "Performance",
+    "subcategory": "Latency",
+    "application": "Portal",
+    "environment": "prod",
+    "status": "resolved",
+    "assignment_group": "Applications",
+    "available_at": "2026-01-01T00:00:00+00:00",
+    "created_at": "2026-01-01T00:00:00+00:00",
+    "visibility": "demo",
+    "reviewed": true,
+    "steps": [
+      "Check the approved Portal service-status dashboard.",
+      "Provide the 504 timestamp and affected environment to Applications support for gateway investigation."
+    ],
+    "verification": "Verify the synthetic Portal request completes within its documented service target.",
+    "synthetic": true,
+    "required_terms": [
+      "504"
+    ],
+    "review_note": "Curated synthetic demonstration source; not an organization-approved production runbook.",
+    "id": "KB-SLOW",
+    "source_type": "kb"
+  },
+  {
+    "version": "1",
+    "title": "Resolved demonstration: Portal pages are slow with HTTP 504 gateway timeout",
+    "text": "Portal pages are slow with HTTP 504 gateway timeout",
+    "category": "Performance",
+    "subcategory": "Latency",
+    "application": "Portal",
+    "environment": "prod",
+    "status": "resolved",
+    "assignment_group": "Applications",
+    "available_at": "2026-01-01T00:00:00+00:00",
+    "created_at": "2026-01-01T00:00:00+00:00",
+    "visibility": "demo",
+    "reviewed": true,
+    "steps": [
+      "Check the approved Portal service-status dashboard.",
+      "Provide the 504 timestamp and affected environment to Applications support for gateway investigation."
+    ],
+    "verification": "Verify the synthetic Portal request completes within its documented service target.",
+    "synthetic": true,
+    "required_terms": [
+      "504"
+    ],
+    "review_note": "Curated synthetic demonstration source; not an organization-approved production runbook.",
+    "id": "HIST-SLOW",
+    "source_type": "ticket"
+  }
+]

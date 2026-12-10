@@ -1,0 +1,55 @@
+{
+  "bins": [
+    {
+      "lower": 0,
+      "upper": 0.2,
+      "count": 0,
+      "correct": 0
+    },
+    {
+      "lower": 0.2,
+      "upper": 0.4,
+      "count": 0,
+      "correct": 0
+    },
+    {
+      "lower": 0.4,
+      "upper": 0.6,
+      "count": 0,
+      "correct": 0
+    },
+    {
+      "lower": 0.6,
+      "upper": 0.8,
+      "count": 0,
+      "correct": 0
+    },
+    {
+      "lower": 0.8,
+      "upper": 1.01,
+      "count": 57,
+      "correct": 57
+    }
+  ],
+  "threshold": 0.9981985095857556,
+  "selection_samples": 57,
+  "accepted_samples": 57,
+  "accepted_errors": 0,
+  "minimum_samples": 20,
+  "target_precision_lower_bound": 0.9,
+  "observed_precision_lower_bound": 0.936858991216536,
+  "version": "hybrid-classification-v1",
+  "training_sha256": "df1139f5fb5bfa91a470699bc59cbcf0ce5f5538a536276e0e87c1b16d8d7f49",
+  "taxonomy_sha256": "7deb624a36d206492a195bd215c1a999ae68357451bfb306e8cf8922306d4e37",
+  "training_rows": 912,
+  "training_available_at": "2026-05-21T19:02:00+00:00",
+  "calibration_available_at": "2026-06-07T18:56:00+00:00",
+  "validation_rows_excluded_for_time_or_scope": 43,
+  "limitations": [
+    "Synthetic validation-bin estimate, not calibrated production certainty.",
+    "Threshold selected on these validation rows; evaluate it on untouched data.",
+    "OpenAI self-reports are not calibrated by this policy.",
+    "Confidence bins are shared across labels; class-specific calibration needs more data.",
+    "Replay assumes supplied validation labels were available by the final validation timestamp."
+  ]
+}

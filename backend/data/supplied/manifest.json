@@ -1,0 +1,39 @@
+{
+  "archive_sha256": "4bf4be2d1d74a792c6e288a07d5372d56ee47226e5199c23ebd8e1679ba3899b",
+  "splits": {
+    "Historical": 1000,
+    "Test": 200,
+    "Validation": 100
+  },
+  "source_count": 1048,
+  "articles_by_approval": {
+    "Approved": 36,
+    "Deprecated": 8,
+    "Draft": 4
+  },
+  "applications": [
+    "Access Hub",
+    "Analytics Hub",
+    "Authenticator",
+    "Build Console",
+    "Campus Wi-Fi",
+    "Corporate DNS",
+    "Device Center",
+    "ERP Reports",
+    "Expense Desk",
+    "File Vault",
+    "Identity Portal",
+    "Jira",
+    "Job Console",
+    "Meeting Client",
+    "Outlook",
+    "Payroll Portal",
+    "Print Center",
+    "Team Calendar",
+    "Team Drive",
+    "VPN Client"
+  ],
+  "historical_index_rule": "Historical AND Resolved; availability is resolved_at; Normal visibility only at query time",
+  "heldout_labels_in_runtime": false,
+  "synthetic": true
+}

@@ -1,0 +1,215 @@
+import { test, expect, type Page } from "@playwright/test";
+
+async function createTicket(page: Page, mode = "assisted", clue = false) {
+  await page.getByRole("button", { name: "New ticket", exact: true }).click();
+  await page
+    .getByLabel("Ticket title", { exact: true })
+    .fill("VPN private sites unreachable");
+  await page
+    .getByLabel("Description and symptoms")
+    .fill(
+      clue
+        ? "Private sites are unreachable. The profile still lists the previous gateway. VPN-201."
+        : "Private sites are unreachable. VPN-201. The cause is not confirmed.",
+    );
+  await page.getByLabel("Application", { exact: true }).fill("VPN Client");
+  await page.getByLabel("Application version", { exact: true }).fill("5.2");
+  await page.getByLabel("Environment", { exact: true }).selectOption("prod");
+  await page.getByLabel("Business impact").selectOption("high");
+  await page.getByLabel("Urgency", { exact: true }).selectOption("medium");
+  await page.getByLabel("Handling cohort").selectOption(mode);
+  await page
+    .getByRole("button", { name: "Create ticket", exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", {
+      name: "VPN private sites unreachable",
+      exact: true,
+    }),
+  ).toBeVisible();
+}
+
+test("assisted workflow: clarify, cite, give feedback, export, resolve and reopen", async ({
+  page,
+}) => {
+  const consoleErrors: string[] = [];
+  page.on("pageerror", (error) => consoleErrors.push(error.message));
+  await page.goto("/");
+  await page.getByRole("button", { name: "Start demo session" }).click();
+  await expect(
+    page.getByText("Your private demo workspace is ready.", { exact: false }),
+  ).toBeVisible();
+  await createTicket(page);
+  await page
+    .getByRole("button", { name: "Analyze ticket", exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Confirm the diagnostic clues" }),
+  ).toBeVisible();
+  await page.getByLabel("KB0001:", { exact: false }).selectOption("yes");
+  await page.getByRole("button", { name: "Analyze with answers" }).click();
+  await expect(
+    page
+      .getByRole("heading", {
+        name: "Import the approved gateway profile",
+        exact: true,
+      })
+      .first(),
+  ).toBeVisible();
+  await expect(
+    page.getByText("2. Import the approved gateway profile.", { exact: true }),
+  ).toHaveCount(0);
+  await expect(
+    page
+      .getByText("Import the approved gateway profile.", { exact: true })
+      .first(),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Useful", exact: true })
+    .first()
+    .click();
+  await expect(
+    page.getByText("Feedback saved. Ticket resolution status is unchanged."),
+  ).toBeVisible();
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export audit" }).click();
+  expect((await download).suggestedFilename()).toMatch(/^audit-.*\.json$/);
+  await page
+    .getByLabel("Verification notes")
+    .fill(
+      "Confirmed a synthetic connection can reach the private test service.",
+    );
+  await page.getByRole("button", { name: "Mark verified resolution" }).click();
+  await expect(
+    page.getByRole("button", { name: "Reopen ticket", exact: true }),
+  ).toBeVisible();
+  await page
+    .getByLabel("Reason for reopening")
+    .fill("The synthetic test symptom returned on the next check.");
+  await page
+    .getByRole("button", { name: "Reopen ticket", exact: true })
+    .click();
+  await expect(
+    page.getByRole("button", { name: "Mark verified resolution" }),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Resolution metrics", exact: true })
+    .click();
+  await expect(
+    page.getByText("0 resolved in selected cohort", { exact: false }).first(),
+  ).toBeVisible();
+  await page.screenshot({
+    path: "test-results/metrics-desktop.png",
+    fullPage: true,
+  });
+  expect(consoleErrors).toEqual([]);
+});
+
+test("manual workflow and mobile layout support knowledge search without analysis", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Start demo session" }).click();
+  await createTicket(page, "manual");
+  await expect(
+    page.getByRole("button", { name: "Analyze ticket", exact: true }),
+  ).toHaveCount(0);
+  await page
+    .getByRole("button", { name: "Knowledge search", exact: true })
+    .click();
+  await page
+    .getByLabel("Search symptoms or error code")
+    .fill("private sites previous gateway");
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+  await expect(
+    page
+      .getByRole("heading", {
+        name: "Import the approved gateway profile",
+        exact: true,
+      })
+      .first(),
+  ).toBeVisible();
+  const fits = await page.evaluate(
+    () => document.documentElement.scrollWidth <= window.innerWidth,
+  );
+  expect(fits).toBe(true);
+  await page.screenshot({
+    path: "test-results/search-mobile.png",
+    fullPage: true,
+  });
+});
+
+test("classification review preserves the prediction and persists an analyst correction", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Start demo session" }).click();
+  await createTicket(page);
+  await page
+    .getByRole("button", { name: "Analyze ticket", exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Review classification", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("validation-bin estimate (synthetic)", { exact: true }),
+  ).toBeVisible();
+  await page
+    .getByLabel("Classification decision", { exact: true })
+    .selectOption("corrected");
+  await page
+    .getByLabel("Correct category and subcategory")
+    .selectOption("Network/Wireless");
+  await page
+    .getByLabel("Classification review note")
+    .fill("Analyst verified the wireless connection is the affected service.");
+  await page
+    .getByRole("button", { name: "Save classification review" })
+    .click();
+  await expect(
+    page.getByText("Classification review saved.", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Latest analyst decision: corrected"),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("paragraph").filter({ hasText: /^Network \/ Wireless$/ }),
+  ).toBeVisible();
+  await expect(page.getByText("VPN", { exact: true }).first()).toBeVisible();
+  const auditPromise = page.waitForResponse((r) => r.url().endsWith("/audit"));
+  await page.getByRole("button", { name: "Export audit" }).click();
+  const audit = await (await auditPromise).json();
+  expect(audit.analysis.classification.subcategory).toBe("VPN");
+  expect(
+    audit.feedback.find(
+      (f: { decision?: string }) => f.decision === "corrected",
+    ).confirmed_classification.subcategory,
+  ).toBe("Wireless");
+  expect(audit.ticket.resolved_at).toBeNull();
+  await page.reload();
+  await page
+    .getByRole("button", {
+      name: "VPN private sites unreachable",
+      exact: false,
+    })
+    .first()
+    .click();
+  await expect(
+    page.getByText("Latest analyst decision: corrected"),
+  ).toBeVisible();
+  await page.screenshot({
+    path: "test-results/classification-review-desktop.png",
+    fullPage: true,
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true);
+  await page.screenshot({
+    path: "test-results/classification-review-mobile.png",
+    fullPage: true,
+  });
+});
