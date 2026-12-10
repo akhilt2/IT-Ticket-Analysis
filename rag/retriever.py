@@ -1,0 +1,120 @@
+import copy
+import hashlib
+import json
+import re
+import threading
+from contextlib import contextmanager
+from datetime import datetime
+from pathlib import Path
+
+STOPWORDS = {'the', 'a', 'an', 'is', 'to', 'and', 'of', 'with', 'for', 'my', 'i', 'in', 'it', 'on', 'can', 'cannot', 'not', 'error', 'issue'}
+
+
+def tokens(text):
+    return set(re.findall(r'[a-z0-9]+', text.lower())) - STOPWORDS
+
+
+def eligible(source, filters, now):
+    if source.get('visibility') != 'demo' or datetime.fromisoformat(source['available_at']) > now:
+        return False
+    for key in ('application', 'category', 'environment', 'status', 'assignment_group'):
+        if key == 'status' and source.get('source_type') == 'kb':
+            continue
+        if key == 'environment' and source.get('source_type') == 'kb' and source.get(key) == '*':
+            continue
+        if filters.get(key) and source.get(key, '').casefold() != filters[key].casefold():
+            return False
+    created = source['created_at'][:10]
+    return not ((filters.get('date_from') and created < str(filters['date_from'])) or
+                (filters.get('date_to') and created > str(filters['date_to'])))
+
+
+def ranked(source, score, query):
+    overlap = sorted(tokens(query) & tokens(source['title'] + ' ' + source['text']))
+    codes = lambda text: set(re.findall(r'\b[A-Z]{2,8}-\d{2,6}\b', text.upper()))
+    possible_duplicate = source['source_type'] == 'ticket' and bool(codes(query) & codes(source['text']))
+    return copy.deepcopy(source) | {'score': round(float(score), 6), 'relation': 'possible_duplicate' if possible_duplicate else 'related_candidate',
+                                   'duplicate_basis': 'Shared error code; incident identity must be confirmed by an analyst.' if possible_duplicate else None,
+                                   'relevance_reason': 'Shared terms: ' + ', '.join(overlap) if overlap else 'Semantic similarity; verify applicability.'}
+
+
+def demo_sources():
+    root = Path(__file__).parent / 'data'
+    supplied = root / 'supplied' / 'sources.json'
+    return json.loads((supplied if supplied.exists() else root / 'sources.json').read_text())
+
+
+class MemoryStore:
+    kind = 'memory-demo'
+
+    def __init__(self, sources=None):
+        self.sources = demo_sources() if sources is None else sources
+
+    def search(self, query, filters, now, embedding=None):
+        query_tokens = tokens(query)
+        hits = []
+        for source in self.sources:
+            if not eligible(source, filters, now):
+                continue
+            overlap = query_tokens & tokens(source['title'] + ' ' + source['text'])
+            if overlap:
+                hits.append(ranked(source, len(overlap) / max(len(query_tokens), 1), query))
+        ordered = sorted(hits, key=lambda h: (-h['score'], h['id']))
+        return [h for kind in ('kb', 'ticket') for h in [r for r in ordered if r['source_type'] == kind][:5]]
+
+
+class PostgresStore:
+    kind = 'postgres'
+
+    def __init__(self, url):
+        from psycopg_pool import ConnectionPool
+        self.pool = ConnectionPool(
+            url,
+            min_size=1,
+            max_size=5,
+            timeout=10,
+            open=True,
+            kwargs={'autocommit': True}
+        )
+
+    def connection(self):
+        return self.pool.connection()
+
+    def close(self):
+        self.pool.close()
+
+    def search(self, query, filters, now, embedding=None):
+        # Restrict visibility and metadata BEFORE ranking, including the vector branch.
+        predicates = ["payload->>'visibility'='demo'", "(payload->>'available_at')::timestamptz <= %s"]
+        params = [now]
+        for key in ('application', 'category', 'environment', 'status', 'assignment_group'):
+            if filters.get(key):
+                predicate = f"lower(payload->>'{key}')=lower(%s)"
+                if key == 'environment':
+                    predicate = f"({predicate} OR (payload->>'source_type'='kb' AND payload->>'environment'='*'))"
+                if key == 'status':
+                    predicate = f"({predicate} OR payload->>'source_type'='kb')"
+                predicates.append(predicate)
+                params.append(filters[key])
+        for key, op in [('date_from', '>='), ('date_to', '<=')]:
+            if filters.get(key):
+                predicates.append(f"(payload->>'created_at')::date {op} %s::date")
+                params.append(str(filters[key]))
+        vector = json.dumps(embedding) if embedding else None
+        query_sql = '''WITH allowed AS (
+          SELECT *, ts_rank_cd(search_text, to_tsquery('english', %s)) AS lexical,
+            CASE WHEN %s::vector IS NULL THEN NULL ELSE 1-(embedding <=> %s::vector) END AS semantic
+          FROM evidence_sources WHERE ''' + ' AND '.join(predicates) + '''
+        ), lexical AS (
+          SELECT id, row_number() OVER (PARTITION BY payload->>'source_type' ORDER BY lexical DESC,id) AS rank FROM allowed WHERE lexical>0
+        ), semantic AS (
+          SELECT id, row_number() OVER (PARTITION BY payload->>'source_type' ORDER BY semantic DESC,id) AS rank FROM allowed WHERE semantic>0.55
+        ), scored AS (SELECT a.payload, a.id, s.id IS NOT NULL AS semantic_match, COALESCE(1.0/(60+l.rank),0)+COALESCE(1.0/(60+s.rank),0) AS score
+          FROM allowed a LEFT JOIN lexical l USING(id) LEFT JOIN semantic s USING(id)
+          WHERE l.id IS NOT NULL OR s.id IS NOT NULL), grouped AS (
+          SELECT *, row_number() OVER (PARTITION BY payload->>'source_type' ORDER BY score DESC,id) AS group_rank FROM scored
+        ) SELECT payload,score,semantic_match FROM grouped WHERE group_rank<=5 ORDER BY score DESC,id'''
+        with self.connection() as conn:
+            lexical_query = ' | '.join(sorted(tokens(query)))
+            rows = conn.execute(query_sql, [lexical_query, vector, vector, *params]).fetchall()
+        return [ranked(row[0], row[1], query) | {'semantic_match': row[2]} for row in rows]
