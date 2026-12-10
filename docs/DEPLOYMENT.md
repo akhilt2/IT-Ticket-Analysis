@@ -2,6 +2,18 @@
 
 The selected deployment is Cloudflare Pages → Render FastAPI → Supabase PostgreSQL. No cloud resources or paid provider calls are created by these instructions automatically.
 
+## Relay deployment
+
+The public demo is intended for `https://relay.devyansh.tech`, with no sign-in requirement and only the supplied synthetic data. These are deployment settings, not confirmation that the site is live.
+
+- Cloudflare Pages: connect `akhilt2/IT-Ticket-Analysis`, production branch `main`, root `frontend`, build `npm ci && npm run build`, output `out`, Node 22. Enable production deployments on pushes to `main`. Set `NEXT_PUBLIC_API_BASE_URL` to the actual Render service URL before building, then associate the custom domain through Pages before configuring its DNS record.
+- Render: the root blueprint defines `relay-api`, the Free plan, Singapore, and automatic deployments on commits to `main`. The service is allowed to sleep when idle; do not add keep-alive pings. Its CORS origin is `https://relay.devyansh.tech`.
+- Supabase: use the existing HCLTech project in Tokyo (`ap-northeast-1`), as selected by the owner. Use the TLS session pooler if direct IPv6 connectivity is unavailable; no paid IPv4 add-on is required for that path.
+- AI: classification, embeddings, and resolution selection are enabled in the blueprint. Both text features use `gpt-4.1-mini`; embeddings use `text-embedding-3-small`. The owner's demo spending target is USD 5/day. `CLASSIFICATION_DAILY_TOKEN_BUDGET=1000000` limits conservative classification token reservations; it is not a total dollar cap and does not limit embedding or resolution costs. Review total OpenAI usage separately.
+- Database preparation: apply all migrations, create a separate runtime login granted the `ticket_api` role, and seed with `--embed` using the backend OpenAI key before starting the service. Keep administrative credentials out of Render's runtime environment.
+
+The OpenAI key and both database connections must be supplied securely. Do not commit them. Cloud account access, GitHub repository authorization, DNS association, model access, migrations, embedding seeding, and the hosted acceptance checks below are still required.
+
 ## Local setup
 
 Use Python 3.13 and Node 22 or newer. Run from the repository root:
@@ -64,7 +76,7 @@ Use the repository-root `render.yaml` blueprint, or configure a Python web servi
 | Python | 3.13.9 |
 | Persistent storage | Supabase; no local disk required |
 
-Required secrets: runtime `DATABASE_URL`, `CORS_ORIGINS=https://YOUR-PROJECT.pages.dev` (comma-separated exact origins for additional domains). Set `APP_MODE=hosted`. Do not use a wildcard origin. Optional `OPENAI_API_KEY`, `OPENAI_MODEL`, and `ENABLE_EMBEDDINGS` are described below. Auto-deploy is disabled in the blueprint until the team selects a release branch; work is currently on `akhil` and production promotion remains `working` → `main`. [Render FastAPI guide](https://render.com/docs/deploy-fastapi).
+Required configuration: runtime `DATABASE_URL` and exact `CORS_ORIGINS` (comma-separated for additional domains). Set `APP_MODE=hosted`. Do not use a wildcard origin. Relay's blueprint uses the custom domain above and requires the OpenAI key, models, and classification budget because all three AI features are enabled. Auto-deploy follows commits to `main`; production promotion remains `working` → `main`. [Render FastAPI guide](https://render.com/docs/deploy-fastapi).
 
 Choose a Render plan for the demo's availability needs. Cold starts and plan limits affect latency; no free-tier uptime promise is made. Apply migrations and seed using administrative credentials before starting the API.
 
