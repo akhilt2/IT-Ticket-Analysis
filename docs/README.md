@@ -2,11 +2,15 @@
 
 This folder holds the project documentation as the hackathon work develops.
 
-The problem statement is **Intelligent IT Ticket Analysis and Resolution Assistant**. The team is preparing the design for a four-hour hackathon implementation and live deployment.
+The problem statement is **Intelligent IT Ticket Analysis and Resolution Assistant**. The five-person team is planning a Next.js frontend on Cloudflare, a FastAPI backend on Render, and PostgreSQL with pgvector on Supabase.
 
-## Solution proposal
+## Current project plan
 
-Start with the [design submission and execution plan](solution-plan.md), covering architecture, technology choices, data, evaluation, team responsibilities and decision rationale. The application has not been implemented yet.
+Start with the [five-person project plan](project-plan.md), covering product design, architecture, technology choices, data/schema, hosting options, API contracts, team responsibilities, milestones and evaluation. Application implementation and deployments are not yet verified.
+
+The [adapted architecture](ARCHITECTURE.md) expands the supplied architecture reference into the agreed stack, component contracts, retrieval and fallback rules, deployment options, data lifecycle, and five-person ownership map.
+
+The [earlier solution proposal](solution-plan.md) is retained as historical reference. Its two-person Streamlit stack and assignments are superseded by the current project plan.
 
 ## Team workflow
 

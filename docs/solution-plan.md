@@ -1,5 +1,7 @@
 # Intelligent IT Ticket Assistant — design submission
 
+> Historical proposal: the [current five-person project plan](project-plan.md) supersedes this document's two-person Streamlit stack, hosting and ownership. This version is retained for reference.
+
 **Proposal dated 10 December 2026.** Team: Devyansh and Akhil. Design submission now; coding begins after the design window. The implementation plan reserves four hours for build, deployment, evaluation and demo. A compressed 200-minute alternative is included if the initial 40 minutes count inside the event.
 
 ## Proposed solution
