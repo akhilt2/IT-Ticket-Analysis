@@ -119,3 +119,11 @@ label {
   outline: 2px solid var(--ring);
   outline-offset: -2px;
 }
+
+.ticket-form :is(input, textarea, select) {
+  border-color: color-mix(
+    in srgb,
+    var(--muted-foreground) 80%,
+    var(--background)
+  );
+}

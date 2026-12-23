@@ -160,6 +160,10 @@ export default function Home() {
     // Restore once; subsequent reads follow explicit analyst actions.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  useEffect(() => {
+    if (view === "new") document.getElementById("workspace-heading")?.focus();
+  }, [view]);
+
   async function start() {
     const result = await api<{ token: string }>("/api/v1/sessions", null, {});
     localStorage.setItem("relay-session", result.token);
@@ -199,6 +203,9 @@ export default function Home() {
       setView("queue");
       setMessage(
         "Ticket created. Review the details, then run analysis or record a manual outcome.",
+      );
+      requestAnimationFrame(() =>
+        document.getElementById("selected-ticket")?.focus(),
       );
     });
   }
@@ -474,7 +481,11 @@ export default function Home() {
         >
           <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <h1 className="text-3xl font-semibold tracking-tight">
+              <h1
+                id="workspace-heading"
+                tabIndex={-1}
+                className="text-3xl font-semibold tracking-tight"
+              >
                 {view === "new"
                   ? "New ticket"
                   : view === "knowledge"
@@ -487,7 +498,7 @@ export default function Home() {
                 {view === "queue"
                   ? "Review and manage tickets in this session."
                   : view === "new"
-                    ? "Capture the context your support team needs to investigate."
+                    ? "A title and description are required."
                     : view === "knowledge"
                       ? "Search curated knowledge and resolved history with the same filters."
                       : "Compare manual and assisted resolution time in this session."}
@@ -533,18 +544,19 @@ export default function Home() {
           {token && (
             <>
               {view === "new" && (
-                <form onSubmit={create} className="panel max-w-4xl p-6">
-                  <h2 className="mb-1 text-lg font-semibold">Ticket details</h2>
-                  <p className="mb-6 text-sm text-muted-foreground">
-                    Use synthetic or deidentified data. Do not include
-                    credentials.
+                <form
+                  onSubmit={create}
+                  aria-labelledby="workspace-heading"
+                  className="ticket-form panel max-w-4xl p-4 sm:p-6"
+                >
+                  <p className="mb-5 text-sm text-muted-foreground">
+                    Use synthetic or deidentified data. Leave out credentials.
                   </p>
-                  <div className="space-y-5">
+                  <div className="space-y-4">
                     <Field id="title" label="Ticket title">
                       <Input
                         id="title"
                         name="title"
-                        placeholder="VPN connects but private sites are unreachable"
                         minLength={3}
                         maxLength={200}
                         required
@@ -554,24 +566,35 @@ export default function Home() {
                       <Textarea
                         id="description"
                         name="description"
-                        placeholder="What happened? Include the exact error and steps already attempted."
+                        aria-describedby="ticket-description-hint"
                         minLength={3}
                         maxLength={8000}
                         required
                       />
+                      <p
+                        id="ticket-description-hint"
+                        className="mt-2 text-sm text-muted-foreground"
+                      >
+                        Include the error message, who is affected, and what you
+                        tried.
+                      </p>
                     </Field>
-                    <div className="grid gap-4 sm:grid-cols-3">
+                  </div>
+                  <fieldset className="mt-6 min-w-0 border-t pt-4">
+                    <legend className="pr-3 text-base font-semibold">
+                      Optional details
+                    </legend>
+                    <div className="grid gap-4 min-[390px]:grid-cols-2 md:grid-cols-3">
                       <Field id="application" label="Application">
                         <Input
                           id="application"
                           name="application"
                           list="applications"
-                          placeholder="e.g. VPN Client"
                           maxLength={100}
                         />
                         <datalist id="applications">
-                          {applications.map((v) => (
-                            <option key={v}>{v}</option>
+                          {applications.map((application) => (
+                            <option key={application}>{application}</option>
                           ))}
                         </datalist>
                       </Field>
@@ -582,7 +605,6 @@ export default function Home() {
                         <Input
                           id="application_version"
                           name="application_version"
-                          placeholder="e.g. 5.2"
                           maxLength={50}
                         />
                       </Field>
@@ -593,21 +615,18 @@ export default function Home() {
                           defaultValue=""
                         >
                           <option value="">Unknown</option>
-                          {["prod", "uat", "dev"].map((v) => (
-                            <option key={v}>{v}</option>
-                          ))}
+                          <option value="prod">Production</option>
+                          <option value="uat">UAT</option>
+                          <option value="dev">Development</option>
                         </select>
                       </Field>
                       <Field id="assignment_group" label="Support group">
                         <Input
                           id="assignment_group"
                           name="assignment_group"
-                          placeholder="e.g. Network"
                           maxLength={100}
                         />
                       </Field>
-                    </div>
-                    <div className="grid gap-4 sm:grid-cols-3">
                       {["impact", "urgency"].map((field) => (
                         <Field
                           key={field}
@@ -617,30 +636,25 @@ export default function Home() {
                           }
                         >
                           <select id={field} name={field} defaultValue="">
-                            <option value="">Needs confirmation</option>
-                            {["high", "medium", "low"].map((v) => (
-                              <option key={v}>{v}</option>
-                            ))}
+                            <option value="">Unknown</option>
+                            <option value="high">High</option>
+                            <option value="medium">Medium</option>
+                            <option value="low">Low</option>
                           </select>
                         </Field>
                       ))}
-                      <Field id="handling_mode" label="Handling cohort">
+                      <Field id="handling_mode" label="Handling mode">
                         <select
                           id="handling_mode"
                           name="handling_mode"
                           defaultValue="assisted"
                         >
                           <option value="assisted">AI assisted</option>
-                          <option value="manual">Manual baseline</option>
+                          <option value="manual">Manual</option>
                         </select>
                       </Field>
                     </div>
-                    <p className="text-xs leading-5 text-muted-foreground">
-                      Manual tickets can use knowledge search, but cannot run AI
-                      analysis. Priority remains unassigned until impact and
-                      urgency are provided.
-                    </p>
-                  </div>
+                  </fieldset>
                   <div className="mt-7 flex justify-end gap-3 border-t pt-5">
                     <Button
                       type="button"

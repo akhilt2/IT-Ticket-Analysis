@@ -17,7 +17,7 @@ async function createTicket(page: Page, mode = "assisted", clue = false) {
   await page.getByLabel("Environment", { exact: true }).selectOption("prod");
   await page.getByLabel("Business impact").selectOption("high");
   await page.getByLabel("Urgency", { exact: true }).selectOption("medium");
-  await page.getByLabel("Handling cohort").selectOption(mode);
+  await page.getByLabel("Handling mode").selectOption(mode);
   await page
     .getByRole("button", { name: "Create ticket", exact: true })
     .click();
@@ -316,4 +316,49 @@ test("BoardUI cohort switch cannot display the previous cohort's delayed respons
   await lateResponse;
   await expect(manual.getByText("2", { exact: true })).toBeVisible();
   await expect(manual.getByText("9", { exact: true })).toHaveCount(0);
+});
+
+test("creates a ticket with just the two visible required fields", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Start demo session" }).click();
+  await page.getByRole("button", { name: "New ticket", exact: true }).click();
+
+  await expect(
+    page.getByRole("heading", { level: 1, name: "New ticket" }),
+  ).toBeFocused();
+  const form = page.getByRole("form", { name: "New ticket" });
+  const title = form.getByLabel("Ticket title", { exact: true });
+  const description = form.getByLabel("Description and symptoms");
+  const submit = form.getByRole("button", { name: "Create ticket" });
+  await expect(title).toBeEmpty();
+  await expect(description).toBeEmpty();
+  await expect(
+    form
+      .getByRole("group", { name: "Optional details" })
+      .getByLabel("Application", { exact: true }),
+  ).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+
+  await submit.click();
+  await expect(title).toBeFocused();
+  await title.fill("Synthetic printer is offline");
+  await submit.click();
+  await expect(description).toBeFocused();
+  await description.fill(
+    "The test printer stopped accepting print jobs after sign-in.",
+  );
+  await submit.click();
+  await expect(
+    page.getByRole("heading", {
+      name: "Synthetic printer is offline",
+      exact: true,
+    }),
+  ).toBeFocused();
 });
