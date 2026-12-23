@@ -1,5 +1,10 @@
 @import "tailwindcss";
+@import "../styles/theme.css";
+@import "../styles/typography.css";
+@import "../styles/boardui-table.css";
 :root {
+  --font-inter: Arial;
+  --font-mono-source: ui-monospace;
   --background: #fff;
   --foreground: #172537;
   --primary: #176b58;
@@ -89,4 +94,28 @@ label {
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* Let BoardUI inherit Relay's palette and type on the dashboard surfaces. */
+.relay-dashboard {
+  --color-text-primary: var(--foreground);
+  --color-text-secondary: var(--muted-foreground);
+  --color-text-tertiary: var(--muted-foreground);
+  --color-background-primary-default: var(--background);
+  --color-background-secondary-default: var(--muted);
+  --color-separator-border: var(--border);
+  --color-border-focus-ring: var(--ring);
+  --color-accent-50: color-mix(in srgb, var(--primary) 8%, var(--background));
+  --color-accent-600: var(--primary);
+  --color-segmented-control-background: var(--muted);
+  --color-status-lime-background: var(--color-accent-50);
+  --color-status-lime-text: var(--primary);
+}
+.relay-dashboard .bui-table :is(th, td) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.relay-dashboard .bui-table :is(th, td)[data-focus-visible] {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
 }

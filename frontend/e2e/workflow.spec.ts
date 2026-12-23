@@ -96,7 +96,9 @@ test("assisted workflow: clarify, cite, give feedback, export, resolve and reope
     .getByRole("button", { name: "Resolution metrics", exact: true })
     .click();
   await expect(
-    page.getByText("0 resolved in selected cohort", { exact: false }).first(),
+    page
+      .getByRole("row", { name: /^AI assisted/ })
+      .getByText("0", { exact: true }),
   ).toBeVisible();
   await page.screenshot({
     path: "test-results/metrics-desktop.png",
@@ -212,4 +214,106 @@ test("classification review preserves the prediction and persists an analyst cor
     path: "test-results/classification-review-mobile.png",
     fullPage: true,
   });
+});
+
+test("BoardUI queue filters tickets and opens a result from the keyboard", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Start demo session" }).click();
+  await createTicket(page, "manual");
+  await page.getByRole("button", { name: "Show full queue" }).click();
+
+  const queue = page.getByRole("region", { name: "Ticket queue" });
+  await expect(queue.getByRole("heading")).toBeFocused();
+  await queue.getByRole("radio", { name: "Resolved", exact: true }).click();
+  await expect(queue.getByText("No tickets match your filters.")).toBeVisible();
+  await queue.getByRole("radio", { name: "Open", exact: true }).click();
+
+  const search = queue.getByRole("searchbox", { name: "Search tickets" });
+  await search.fill("no match");
+  await expect(queue.getByText("No tickets match your filters.")).toBeVisible();
+  await search.fill("VPN-201");
+  const ticket = queue.getByRole("button", {
+    name: /VPN private sites unreachable/,
+  });
+  await expect(ticket).toBeVisible();
+  await ticket.focus();
+  await page.keyboard.press("Enter");
+  await expect(
+    page.getByRole("heading", {
+      name: "VPN private sites unreachable",
+      exact: true,
+    }),
+  ).toBeFocused();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+});
+
+test("BoardUI cohort switch cannot display the previous cohort's delayed response", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Start demo session" }).click();
+
+  let release!: () => void;
+  const pending = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  let finished!: () => void;
+  const lateResponse = new Promise<void>((resolve) => {
+    finished = resolve;
+  });
+  await page.route(
+    /\/api\/v1\/metrics\?simulated=(true|false)$/,
+    async (route) => {
+      const simulated = route.request().url().endsWith("true");
+      if (simulated) await pending;
+      try {
+        const totals = {
+          total: 10,
+          resolved: simulated ? 9 : 2,
+          mttr_seconds: 80,
+        };
+        await route.fulfill({
+          headers: { "access-control-allow-origin": "*" },
+          json: {
+            cohorts: { manual: totals, assisted: totals },
+            simulated,
+            improvement_percent: 0,
+            notice: "Demo outcomes",
+          },
+        });
+      } catch (error) {
+        if (!simulated) throw error;
+      } finally {
+        if (simulated) finished();
+      }
+    },
+  );
+
+  const first = page.waitForRequest(
+    (request) =>
+      request.method() === "GET" &&
+      request.url().endsWith("/metrics?simulated=true"),
+    { timeout: 8000 },
+  );
+  const manual = page.getByRole("row", { name: /^Manual/ });
+  try {
+    await page
+      .getByRole("button", { name: "Resolution metrics", exact: true })
+      .click();
+    await first;
+    await page.getByRole("radio", { name: "Observed", exact: true }).click();
+    await expect(manual.getByText("2", { exact: true })).toBeVisible();
+  } finally {
+    release();
+  }
+  await lateResponse;
+  await expect(manual.getByText("2", { exact: true })).toBeVisible();
+  await expect(manual.getByText("9", { exact: true })).toHaveCount(0);
 });

@@ -106,6 +106,7 @@ export async function api<T>(
   path: string,
   token: string | null,
   body?: unknown,
+  signal?: AbortSignal,
 ): Promise<T> {
   if (
     !configured &&
@@ -131,7 +132,9 @@ export async function api<T>(
         : {}),
     },
     body: body === undefined ? undefined : JSON.stringify(body),
-    signal: AbortSignal.timeout(60000),
+    signal: signal
+      ? AbortSignal.any([signal, AbortSignal.timeout(60000)])
+      : AbortSignal.timeout(60000),
   });
   const data = await response.json();
   if (!response.ok) {
