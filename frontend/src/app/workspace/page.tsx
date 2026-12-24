@@ -400,14 +400,14 @@ export default function Workspace() {
         Skip to workspace
       </a>
       <aside className="flex flex-col bg-[#122a31] text-white lg:sticky lg:top-0 lg:h-screen">
-        <div className="flex items-center gap-3 px-5 py-4 lg:px-6 lg:py-6">
-          <Layers3 aria-hidden size={23} className="text-[#c4e9d9]" />
-          <span className="text-xl font-semibold tracking-tight">Relay</span>
+        <div className="px-5 py-4 lg:px-6 lg:py-6">
           <Link
             href="/"
-            className="ml-auto rounded px-2 py-1 text-sm text-[#d8e6e6] hover:bg-white/10 hover:text-white"
+            className="flex items-center gap-3 rounded hover:bg-white/10"
           >
-            Home
+            <Layers3 aria-hidden size={23} className="text-[#c4e9d9]" />
+            <span className="text-xl font-semibold tracking-tight">Relay</span>
+            <span className="ml-auto text-sm text-[#d8e6e6]">Home</span>
           </Link>
         </div>
         <nav

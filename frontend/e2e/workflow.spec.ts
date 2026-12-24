@@ -44,7 +44,7 @@ test("home stays available with a saved session and opens the same ticket queue"
   await expect(page).toHaveURL(/\/workspace\/$/);
   await createTicket(page, "manual");
 
-  await page.getByRole("link", { name: "Home", exact: true }).click();
+  await page.getByRole("link", { name: "Relay Home" }).locator("svg").click();
   await expect(page).toHaveURL((url) => url.pathname === "/");
   await page.reload();
   await expect(homeHeading).toBeVisible();
