@@ -10,10 +10,16 @@
   --primary: #176b58;
   --primary-foreground: #fff;
   --muted: #f1f4f5;
-  --muted-foreground: #637183;
+  --muted-foreground: #4b5e71;
   --border: #dce3e7;
   --ring: #2b8b74;
   --destructive: #b83d38;
+}
+@theme {
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.45;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.5;
 }
 @theme inline {
   --color-background: var(--background);
@@ -34,7 +40,36 @@ body {
   background: #f6f8f9;
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
-  font-size: 14px;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-weight: 600;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+  h1 {
+    font-size: clamp(2rem, 1.6rem + 1.4vw, 2.375rem);
+    letter-spacing: -0.025em;
+  }
+  h2 {
+    font-size: 1.375rem;
+  }
+  h3 {
+    font-size: 1.125rem;
+  }
+  h4 {
+    font-size: 1rem;
+  }
+}
+.page-subtitle {
+  max-width: 60ch;
+  color: var(--muted-foreground);
+  text-wrap: pretty;
 }
 button,
 input,
@@ -53,6 +88,7 @@ select {
   padding: 0 10px;
   background: white;
 }
+input[type="checkbox"]:focus-visible,
 select:focus-visible,
 summary:focus-visible,
 a:focus-visible {
@@ -61,7 +97,7 @@ a:focus-visible {
 }
 label {
   display: block;
-  font-size: 12px;
+  font-size: 0.9375rem;
   font-weight: 600;
   margin-bottom: 7px;
 }
@@ -70,12 +106,24 @@ label {
   border-radius: 12px;
   background: white;
 }
-.eyebrow {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
-  color: var(--muted-foreground);
+.checkbox-field {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  min-height: 44px;
+  margin-bottom: 0;
+  padding-block: 0.625rem;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.5;
+  cursor: pointer;
+}
+.checkbox-field input {
+  flex: none;
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  margin: 0.1875rem 0 0;
+  accent-color: var(--primary);
 }
 .badge {
   display: inline-flex;
@@ -83,7 +131,7 @@ label {
   border-radius: 5px;
   background: #eef4f1;
   padding: 3px 7px;
-  font-size: 11px;
+  font-size: 0.875rem;
   font-weight: 600;
   color: #226b58;
 }
@@ -112,6 +160,8 @@ label {
   --color-status-lime-text: var(--primary);
 }
 .relay-dashboard .bui-table :is(th, td) {
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
   white-space: normal;
   overflow-wrap: anywhere;
 }

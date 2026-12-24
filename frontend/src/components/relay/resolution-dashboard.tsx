@@ -79,9 +79,7 @@ export function ResolutionDashboard({
       >
         <header className="grid gap-3 p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 id="outcome-comparison" className="text-headline-semibold">
-              Outcome comparison
-            </h2>
+            <h2 id="outcome-comparison">Outcome comparison</h2>
             <Button
               variant="ghost"
               size="sm"
@@ -152,7 +150,7 @@ export function ResolutionDashboard({
                       <span className="block text-title-3-semibold tabular-nums">
                         {current.cohorts[mode].resolved}
                       </span>
-                      <span className="text-caption-1-regular text-text-secondary">
+                      <span className="text-xs text-text-secondary">
                         {current.cohorts[mode].total} session tickets
                       </span>
                     </TableCell>
@@ -165,7 +163,7 @@ export function ResolutionDashboard({
             </Table>
             <div className="grid gap-2 border-t border-separator-border p-4 sm:p-5">
               {current.improvement_percent !== null && (
-                <p className="text-body-medium">
+                <p className="text-sm font-medium">
                   Average time difference{" "}
                   {current.improvement_percent === 0
                     ? "· Same average"
@@ -175,13 +173,13 @@ export function ResolutionDashboard({
                       (current.improvement_percent > 0 ? "shorter" : "longer")}
                 </p>
               )}
-              <p className="text-body-2-regular text-text-secondary">
+              <p className="text-sm text-text-secondary">
                 {simulated
                   ? "These timings come from simulated outcomes. "
                   : ""}
                 {current.notice}
               </p>
-              <details className="text-body-2-regular text-text-secondary">
+              <details className="text-sm text-text-secondary">
                 <summary className="cursor-pointer">
                   How resolution time is counted
                 </summary>

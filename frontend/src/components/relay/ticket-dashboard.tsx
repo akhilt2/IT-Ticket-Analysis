@@ -81,7 +81,7 @@ export function TicketDashboard({
             ["Resolved", resolved],
           ].map(([label, count]) => (
             <div key={label} className="min-w-0 px-3 py-3 sm:px-5">
-              <dt className="text-caption-1-medium text-text-secondary">
+              <dt className="text-xs font-medium text-text-secondary">
                 {label}
               </dt>
               <dd className="text-title-2-semibold tabular-nums">{count}</dd>
@@ -101,11 +101,7 @@ export function TicketDashboard({
           >
             <div className="grid gap-3 p-3 sm:p-4">
               <header className="flex flex-wrap items-center justify-between gap-2">
-                <h2
-                  id="ticket-queue"
-                  tabIndex={-1}
-                  className="text-headline-semibold"
-                >
+                <h2 id="ticket-queue" tabIndex={-1}>
                   Ticket queue
                 </h2>
                 <Button
@@ -203,10 +199,10 @@ export function TicketDashboard({
                           onClick={() => onOpen(ticket)}
                           className="block w-full rounded-md py-1.5 text-start outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring"
                         >
-                          <span className="block text-body-medium hover:underline">
+                          <span className="block text-sm font-medium hover:underline">
                             {ticket.title}
                           </span>
-                          <span className="block text-caption-1-regular text-text-secondary">
+                          <span className="block text-xs text-text-secondary">
                             #{ticket.id.slice(0, 8).toUpperCase()} ·{" "}
                             {ticket.application || "Application unknown"}
                             <span className={cx(!selectedId && "sm:hidden")}>

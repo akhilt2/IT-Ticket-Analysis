@@ -29,6 +29,35 @@ async function createTicket(page: Page, mode = "assisted", clue = false) {
   ).toBeVisible();
 }
 
+test("home stays available with a saved session and opens the same ticket queue", async ({
+  page,
+}) => {
+  await page.goto("/workspace/");
+  await page.getByRole("link", { name: "Go to home" }).click();
+  await expect(page).toHaveURL((url) => url.pathname === "/");
+  const homeHeading = page.getByRole("heading", {
+    name: "Investigate support tickets",
+  });
+  await expect(homeHeading).toBeVisible();
+
+  await page.getByRole("button", { name: "Start demo session" }).click();
+  await expect(page).toHaveURL(/\/workspace\/$/);
+  await createTicket(page, "manual");
+
+  await page.getByRole("link", { name: "Home", exact: true }).click();
+  await expect(page).toHaveURL((url) => url.pathname === "/");
+  await page.reload();
+  await expect(homeHeading).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Ticket workspace" }),
+  ).toHaveCount(0);
+  await page.getByRole("link", { name: "Continue to workspace" }).click();
+  await expect(page).toHaveURL(/\/workspace\/$/);
+  await expect(
+    page.getByText("VPN private sites unreachable", { exact: true }),
+  ).toBeVisible();
+});
+
 test("assisted workflow: clarify, cite, give feedback, export, resolve and reopen", async ({
   page,
 }) => {
@@ -36,9 +65,7 @@ test("assisted workflow: clarify, cite, give feedback, export, resolve and reope
   page.on("pageerror", (error) => consoleErrors.push(error.message));
   await page.goto("/");
   await page.getByRole("button", { name: "Start demo session" }).click();
-  await expect(
-    page.getByText("Your private demo workspace is ready.", { exact: false }),
-  ).toBeVisible();
+  await expect(page).toHaveURL(/\/workspace\/$/);
   await createTicket(page);
   await page
     .getByRole("button", { name: "Analyze ticket", exact: true })
@@ -79,6 +106,14 @@ test("assisted workflow: clarify, cite, give feedback, export, resolve and reope
     .fill(
       "Confirmed a synthetic connection can reach the private test service.",
     );
+  const simulatedOutcome = page.getByRole("checkbox", {
+    name: "This is a simulated outcome",
+  });
+  await expect(simulatedOutcome).toBeChecked();
+  await simulatedOutcome.press("Space");
+  await expect(simulatedOutcome).not.toBeChecked();
+  await simulatedOutcome.press("Space");
+  await expect(simulatedOutcome).toBeChecked();
   await page.getByRole("button", { name: "Mark verified resolution" }).click();
   await expect(
     page.getByRole("button", { name: "Reopen ticket", exact: true }),
