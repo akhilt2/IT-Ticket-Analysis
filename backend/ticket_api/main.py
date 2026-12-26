@@ -119,9 +119,9 @@ def create_app(store=None, clock=None, provider=None):
             ticket = owned('tickets', ticket_id, sid)
             if ticket['resolved_at']:
                 raise HTTPException(409, 'Reopen the ticket before changing context')
-            ticket.update(clean(body.model_dump()))
+            ticket.update(clean(body.model_dump(exclude_unset=True)))
             return store.save('tickets', ticket)
-        return write(sid, key, f'context:{ticket_id}', body.model_dump(), action)
+        return write(sid, key, f'context:{ticket_id}', body.model_dump(exclude_unset=True), action)
 
     @app.post('/api/v1/tickets/{ticket_id}/analyses', status_code=201)
     def analyze(ticket_id: str, body: AnalyzeInput, sid: Session, key: Key):
@@ -204,11 +204,11 @@ def create_app(store=None, clock=None, provider=None):
                 confirmed = {'category': body.category, 'subcategory': body.subcategory}
             elif body.category or body.subcategory:
                 raise HTTPException(422, 'An information request must not confirm a label')
-            return store.save('feedback', clean({'id': str(uuid4()), 'session_id': sid,
+            return store.save('feedback', {'id': str(uuid4()), 'session_id': sid,
                 'analysis_id': analysis_id, 'ticket_id': run['ticket_id'], 'created_at': clock().isoformat(),
                 'target_type': 'classification', 'target_id': 'classification', 'decision': body.decision,
                 'predicted_classification': predicted, 'confirmed_classification': confirmed,
-                'comment': body.note, 'verdict': {'confirmed': 'useful', 'corrected': 'incorrect', 'needs_information': 'unresolved'}[body.decision]}))
+                'comment': clean(body.note), 'verdict': {'confirmed': 'useful', 'corrected': 'incorrect', 'needs_information': 'unresolved'}[body.decision]})
         return write(sid, key, f'classification-review:{analysis_id}', body.model_dump(), action)
 
     @app.get('/api/v1/analyses/{analysis_id}/audit')

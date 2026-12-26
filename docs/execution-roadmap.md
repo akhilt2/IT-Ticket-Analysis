@@ -1,5 +1,7 @@
 # Four-hour build, deployment and demonstration roadmap
 
+Historical design record. For the current implementation and measurements, see the [architecture](ARCHITECTURE.md) and [evaluation](evaluation-report.md).
+
 **Proposal:** two developers, four hours beginning when coding starts. The team has approximately 40 minutes for design first. If those 40 minutes are inside the four-hour event, use the 200-minute variant below. No product code is created by this planning task.
 
 **Goal:** a live analyst workbench covering FR-01–09 with reviewed synthetic evidence, feedback/audit persistence and an honest evaluation report.

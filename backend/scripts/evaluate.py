@@ -16,15 +16,16 @@ from backend.ticket_api.privacy import clean
 from backend.ticket_api.storage import MemoryStore, PostgresStore, demo_sources, eligible
 
 ROOT=Path(__file__).parents[2]
-OUTPUT=ROOT/'eval/hosted'
+OUTPUT=ROOT/'eval/synthetic-v2'
 
 
 def policy_hash():
     digest=hashlib.sha256()
-    for name in ('analysis.py','storage.py','baseline.py','redact.py','classification.py','provider.py'):
+    for name in ('analysis.py','storage.py','baseline.py','redact.py','classification.py','provider.py','features.py','frozen_classifier.py'):
         digest.update((ROOT/'backend/ticket_api'/name).read_bytes())
     digest.update((ROOT/'backend/data/supplied/sources.json').read_bytes())
-    for name in ('classification_policy.json', 'taxonomy.json'):
+    digest.update((ROOT/'data/supplied/manifest.json').read_bytes())
+    for name in ('classification_policy.json', 'taxonomy.json', 'classifier.json', 'retrieval_policy.json'):
         digest.update((ROOT/'backend/data'/name).read_bytes())
     return digest.hexdigest()
 
@@ -51,17 +52,12 @@ def retrieval_metrics(ids, positives):
 def evaluate(split, postgres=False, classification_mode='hybrid', provider=None):
     OUTPUT.mkdir(parents=True,exist_ok=True)
     raw=ROOT/'data/supplied'
+    dataset_manifest=json.loads((raw/'manifest.json').read_text())
     master=load_csv(raw/'tickets.csv')
     gold={r['ticket_id']:r for r in master}
     reviewer={r['ticket_id']:r for r in load_csv(raw/'evaluation_key.csv')}
     inputs=load_csv(raw/f'{split}_inputs.csv')
     history=[r for r in master if r['dataset_split']=='Historical' and r['status']=='Resolved' and r['sensitivity']=='Normal']
-    fingerprint=hashlib.sha256((policy_hash()+classification_mode+str(getattr(provider,'model_identity','offline'))).encode()).hexdigest()
-    suffix=('-postgres' if postgres else '') + ('' if classification_mode=='hybrid' else '-'+classification_mode)
-    validation_file=OUTPUT/f'validation{suffix}.json'
-    if split=='test':
-        if not validation_file.exists() or json.loads(validation_file.read_text())['policy_sha256']!=fingerprint:
-            raise RuntimeError('Run validation with the frozen policy and same retrieval backend before test')
     store=PostgresStore(os.environ['DATABASE_URL']) if postgres else MemoryStore()
     analyzer=Analyzer(store, provider)
     analyzer.classifier.mode=classification_mode
@@ -69,6 +65,15 @@ def evaluate(split, postgres=False, classification_mode='hybrid', provider=None)
     records=[]
     skipped=0
     try:
+        identity = [policy_hash(), classification_mode, getattr(provider, 'model_identity', 'offline'),
+                    store.corpus_version, analyzer.classifier.frozen.sha256 if analyzer.classifier.frozen else None,
+                    os.getenv('RAG_RETRIEVAL_MODE', '')]
+        fingerprint = hashlib.sha256(json.dumps(identity).encode()).hexdigest()
+        suffix=('-postgres' if postgres else '') + ('' if classification_mode=='hybrid' else '-'+classification_mode)
+        validation_file=OUTPUT/f'validation{suffix}.json'
+        if split=='test':
+            if not validation_file.exists() or json.loads(validation_file.read_text())['policy_sha256']!=fingerprint:
+                raise RuntimeError('Run validation with the frozen policy and same retrieval backend before test')
         for row in inputs:
             if row['sensitivity']!='Normal':
                 skipped+=1
@@ -125,6 +130,8 @@ def evaluate(split, postgres=False, classification_mode='hybrid', provider=None)
                              'mean_confidence':mean(r['result']['classification']['confidence'] for r in group),
                              'accuracy':mean(r['expected_subcategory']==r['predicted_subcategory'] for r in group)})
     report={'split':split,'mode':'postgres-lexical' if postgres else 'memory-lexical','policy_version':POLICY_VERSION,
+        'dataset_version':dataset_manifest['dataset_version'],
+        'dataset_manifest_sha256':hashlib.sha256((raw/'manifest.json').read_bytes()).hexdigest(),
         'policy_sha256':fingerprint,'input_rows':len(inputs),'evaluated_normal_rows':len(records),'restricted_rows_excluded':skipped,
         'subcategory_macro_f1':macro_f1(expected,[r['predicted_subcategory'] for r in records]),
         'baseline_macro_f1':macro_f1(expected,[r['baseline_subcategory'] for r in records]),

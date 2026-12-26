@@ -7,7 +7,7 @@ The selected deployment is Cloudflare Pages → Render FastAPI → Supabase Post
 The public demo is intended for `https://relay.devyansh.tech`, with no sign-in requirement and only the supplied synthetic data. These are deployment settings, not confirmation that the site is live.
 
 - Cloudflare Pages: connect `akhilt2/IT-Ticket-Analysis`, production branch `main`, root `frontend`, build `npm ci && npm run build`, output `out`, Node 22. Enable production deployments on pushes to `main`. Set `NEXT_PUBLIC_API_BASE_URL` to the actual Render service URL before building, then associate the custom domain through Pages before configuring its DNS record.
-- Render: the root blueprint defines `relay-api`, the Free plan, Singapore, and automatic deployments on commits to `main`. The service is allowed to sleep when idle; do not add keep-alive pings. Its CORS origin is `https://relay.devyansh.tech`.
+- Render: the root blueprint defines `relay-api`, the Free plan, Singapore, and automatic deployments on commits to `main`. The service is allowed to sleep when idle; do not add keep-alive pings. The blueprint allows `https://relay.devyansh.tech` and `https://it-ticket-analysis.akhilneelamparambil.workers.dev` as frontend origins.
 - Supabase: use the existing HCLTech project in Tokyo (`ap-northeast-1`), as selected by the owner. Use the TLS session pooler if direct IPv6 connectivity is unavailable; no paid IPv4 add-on is required for that path.
 - AI: classification, embeddings, and resolution selection are enabled in the blueprint. Both text features use `gpt-4.1-mini`; embeddings use `text-embedding-3-small`. The owner's demo spending target is USD 5/day. `CLASSIFICATION_DAILY_TOKEN_BUDGET=1000000` limits conservative classification token reservations; it is not a total dollar cap and does not limit embedding or resolution costs. Review total OpenAI usage separately.
 - Database preparation: apply all migrations, create a separate runtime login granted the `ticket_api` role, and seed with `--embed` using the backend OpenAI key before starting the service. Keep administrative credentials out of Render's runtime environment.
@@ -41,7 +41,7 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Open `http://localhost:3000`, start a session, and create a ticket. Example: application `VPN Client`, version `5.2`, environment `prod`, description `Private sites are unreachable. The profile still lists the previous gateway. VPN-201.` Use only synthetic/deidentified information. API docs are at `http://localhost:8000/docs`.
+Open `http://localhost:3000`, start a session, and create a ticket. Example: application `Corporate Workspace`, version `5.2`, environment `prod`, description `Private sites are unreachable. The profile still lists the previous gateway. VPN-201.` Use only synthetic/deidentified information. API docs are at `http://localhost:8000/docs`.
 
 For durable local PostgreSQL:
 
@@ -75,6 +75,8 @@ Use the repository-root `render.yaml` blueprint, or configure a Python web servi
 | Health path | `/health` |
 | Python | 3.13.9 |
 | Persistent storage | Supabase; no local disk required |
+
+The blueprint follows GitHub main. The hosted API requires migration 004 and a seeded, active v2 corpus matching the bundled classifier.
 
 Required configuration: runtime `DATABASE_URL` and exact `CORS_ORIGINS` (comma-separated for additional domains). Set `APP_MODE=hosted`. Do not use a wildcard origin. Relay's blueprint uses the custom domain above and requires the OpenAI key, models, and classification budget because all three AI features are enabled. Auto-deploy follows commits to `main`; production promotion remains `working` → `main`. [Render FastAPI guide](https://render.com/docs/deploy-fastapi).
 
@@ -113,6 +115,7 @@ The provider adapter uses a 20-second timeout per request and no SDK retries. A 
 
 ```bash
 # PostgreSQL must be a disposable test database, not the hosted application database.
+python -m pip install -r backend/requirements-ml.txt
 TEST_DATABASE_URL='postgresql://ticket_demo:local-demo-only@localhost:55432/ticket_demo' python -m pytest backend/tests -q
 python -m backend.scripts.evaluate --split validation
 python -m backend.scripts.evaluate --split test
@@ -128,3 +131,10 @@ npm run test:e2e
 Playwright starts a local API and serves the actual static export; ports 8000 and 3000 must be free. It uses synthetic memory data and explicitly disables provider credentials. CI runs PostgreSQL tests, evaluation, a production build, and browser workflows.
 
 Before sharing a hosted demo, verify: create → analyze → confirm source → feedback → resolve → reopen → export, a manual ticket, cross-session 404s, and persistence after a Render restart. These hosted checks require configured cloud accounts and are separate from the local tests.
+
+
+## Versioned classifier and corpus prerequisite
+
+The local retraining implementation requires migration 004 and a fully staged/activated corpus for PostgreSQL serving. Database preparation is a separate authorized operation; it was not performed by the implementation task. Seeding retains versioned snapshots and atomically changes the active pointer, excluding stale v1 IDs. An unmatched classifier/corpus snapshot abstains rather than accepting categories. Pair any corpus rollback with its matching classifier artifact.
+
+The bundled JSON classifier needs no ML training dependencies at runtime. Training or serving an explicitly configured trusted joblib candidate additionally uses `backend/requirements-ml.txt`. The validation-selected retrieval policy defaults to lexical mode; `RAG_RETRIEVAL_MODE=dense` or `fused` is an experimental operator override, with separate untuned candidate defaults. Dense/fused quality has not been measured locally. See [the implementation report](classifier-rag-implementation.md) before selecting a model or changing a database.

@@ -106,13 +106,17 @@ def test_context_update_preserves_lifecycle_and_snapshot():
     ticket = create_ticket(c).json()
     url=f"/api/v1/tickets/{ticket['id']}"
     before=c.post(url+'/analyses',json={},headers={'Idempotency-Key':'snapshot-before'}).json()
-    context={'application':'VPN Client','application_version':'5.2','environment':'prod','impact':'high','urgency':'medium'}
+    context={'application':'Corporate Workspace','application_version':'5.2','environment':'prod','impact':'high','urgency':'medium'}
     updated=c.post(url+'/context',json=context,headers={'Idempotency-Key':'context-update-01'})
     assert updated.status_code==200
     assert updated.json()['created_at']==ticket['created_at']
     audit=c.get(f"/api/v1/analyses/{before['id']}/audit").json()
     assert audit['analysis']['input_snapshot']['application']=='VPN'
-    assert audit['ticket']['application']=='VPN Client'
+    assert audit['ticket']['application']=='Corporate Workspace'
+    partial = c.post(url+'/context', json={'impact': None}, headers={'Idempotency-Key':'clear-impact-only'}).json()
+    assert partial['impact'] is None
+    assert partial['urgency'] == 'medium'
+    assert partial['application'] == 'Corporate Workspace'
 
 
 def test_redaction_covers_metadata_feedback_and_outcome_notes():
@@ -174,3 +178,23 @@ def test_classification_api_retry_calls_provider_once_without_knowledge_articles
     assert first.json()['classification']['route'] == 'openai'
     assert first.json()['classification']['requires_review']
     assert not first.json()['resolution_paths']
+
+
+def test_review_preserves_ids_and_redacts_only_user_content(monkeypatch):
+    from uuid import UUID
+    from backend.ticket_api import main
+    ids = iter(UUID(f'12345678-1234-4234-8234-{n:012d}') for n in range(3))
+    monkeypatch.setattr(main, 'uuid4', lambda: next(ids))
+    client, store, _ = app_client()
+    ticket = create_ticket(client).json()
+    analysis = client.post(f"/api/v1/tickets/{ticket['id']}/analyses", json={},
+                           headers={'Idempotency-Key': 'review-test-analysis'}).json()
+    url = f"/api/v1/analyses/{analysis['id']}/classification-reviews"
+    review = client.post(url, json={'decision': 'corrected', 'category': 'Network',
+                                   'subcategory': 'VPN', 'note': 'Verified by user@example.com'},
+                         headers={'Idempotency-Key': 'review-test-save'}).json()
+    assert review['id'] == '12345678-1234-4234-8234-000000000002'
+    assert review['analysis_id'] == analysis['id']
+    assert review['session_id'] == analysis['session_id']
+    assert review['comment'] == 'Verified by [EMAIL]'
+    assert client.get(url).json()['items'] == [review]

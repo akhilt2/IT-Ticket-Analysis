@@ -1,37 +1,21 @@
 # Relay — IT ticket analysis and resolution assistant
 
-Relay helps an IT support analyst answer three questions about a new incident. What kind of issue is this? Which past tickets are relevant? What evidence supports the next step? The analyst reviews the sources, chooses a course of action, and records whether it worked.
+Relay helps a support analyst investigate an incident, find relevant history and check whether a documented fix applies. The demo uses the balanced v2 synthetic dataset.
 
-[Run the local demo](#run-locally) · [See worked examples](docs/examples.md) · [Read the evaluation](docs/evaluation-report.md)
+Consider a VPN connection that comes up while the internal portal keeps timing out. Relay can suggest Network / VPN, find similar incidents, and ask whether the client still lists a previous gateway. When the workspace, version and diagnostic evidence match, it shows the approved procedure with a citation for each step. The analyst records whether the fix worked. [Worked incidents](docs/examples.md)
 
-![Desktop ticket review showing the suggested classification, diagnostic questions, and supporting evidence](screenshots/classification-review-desktop.png)
+## Try it locally
 
-## From symptom to decision
-
-Consider a ticket that says the VPN connects but payroll times out. Several past incidents have the same symptom. One detail matters for this ticket: the client still lists the previous gateway.
-
-1. **Classify the incident.** In the recorded example, Relay suggests Network / VPN and retrieves five historical tickets. Two describe fixes that gave only temporary relief.
-2. **Check the source.** Knowledge article `KB0001` ties the old gateway to a specific resolution. The analyst can inspect the article version and the cited steps before choosing the fix.
-3. **Verify the outcome.** The article asks the analyst to retry the original action. Reviewing a recommendation and recording a verified resolution are separate events, so feedback alone cannot close the ticket.
-
-A second example shows what happens when a Wi-Fi ticket lacks a diagnostic detail. Relay asks a follow-up question and withholds the resolution path. Both examples use synthetic incidents. [Read the inputs, retrieved tickets, and outputs](docs/examples.md).
-
-## Run locally
-
-The in-memory demo requires Python 3.13 and Node.js 22 or newer. It runs without a database or an OpenAI key. Restarting the API clears the demo tickets.
-
-Clone the repository and start the API in your first terminal.
+Use Python 3.13 and Node.js 22 or newer. Start in the root of this checkout, which contains the v2 corpus and classifier.
 
 ```bash
-git clone https://github.com/akhilt2/IT-Ticket-Analysis.git
-cd IT-Ticket-Analysis
 python3.13 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r backend/requirements.lock
-APP_MODE=demo uvicorn backend.ticket_api.main:create_app --factory --host 127.0.0.1 --port 8000
+APP_MODE=demo DATABASE_URL= OPENAI_API_KEY= uvicorn backend.ticket_api.main:create_app --factory --host 127.0.0.1 --port 8000
 ```
 
-Open a second terminal in the cloned repository and start the web app.
+In a second terminal at the same repository root, start the frontend.
 
 ```bash
 cd frontend
@@ -40,30 +24,29 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Open the [analyst workspace](http://localhost:3000), start a demo session, and create a ticket. Choose the assisted workflow to see a suggested classification, or use manual search to investigate the evidence yourself. The [interactive API docs](http://localhost:8000/docs) are available while the backend runs.
+Open [Relay](http://localhost:3000), start a demo session and choose **New ticket**. Try an assisted ticket for Corporate Workspace, version 5.2, in production. Enter “Private sites are unreachable. VPN-201.” Analyze the ticket, answer the gateway question, and inspect the cited steps before recording feedback or a verified outcome. The in-memory API clears sessions and tickets on restart. [Persistent setup and API configuration](docs/DEPLOYMENT.md)
 
-## How Relay works
+## Inside the workspace
 
-| Component | Role |
+The home page starts or resumes a demo session. The queue, intake form, knowledge search and resolution metrics share the `/workspace/` route. Manual tickets support evidence search without running classification. Analyst corrections remain separate from the original prediction in the audit export.
+
+![Resolution metrics showing manual and assisted outcomes in a synthetic session](screenshots/metrics-desktop.png)
+
+Inspect the full [desktop classification review](screenshots/classification-review-desktop.png), [mobile classification review](screenshots/classification-review-mobile.png), and [mobile evidence search](screenshots/search-mobile.png). These captures come from the local browser tests.
+
+## How it works
+
+| Component | Responsibility |
 | --- | --- |
-| Next.js and React | Ticket intake, desktop and mobile evidence search, classification review, and outcome tracking |
-| FastAPI | Session-scoped requests, ticket lifecycle, analyst feedback, and audit export |
-| Local classifier | Suggests a category and subcategory using historical ticket text. A validation-based confidence policy flags uncertain results for review. |
-| Evidence retrieval | Searches historical incidents available at intake and knowledge articles. The API checks version, permissions, and diagnostic clues before returning cited steps. |
-| Storage and optional services | The local demo uses memory. Persistent deployments use PostgreSQL, with optional pgvector support. An optional server-side OpenAI fallback has a configurable classification budget. |
+| Next.js static frontend | Sends ticket and review requests to FastAPI using a session token and idempotency keys. |
+| Frozen Naive Bayes classifier | Scores the intake title and description. Its snapshot covers 912 eligible historical tickets across 19 of the 20 labels. Every suggestion requires review. |
+| Evidence retrieval | Searches the active corpus of 1,000 historical tickets and 178 workspace-specific KB records. Memory uses BM25 and PostgreSQL uses full-text search under the current lexical policy. |
+| Resolution and outcomes | Checks source applicability, diagnostics and permissions before returning cited steps. Records feedback, verification and reopening independently. |
 
-[Architecture](docs/ARCHITECTURE.md) · [Classification design](docs/HYBRID_CLASSIFICATION.md) · [Deployment and configuration](docs/DEPLOYMENT.md)
+OpenAI classification and source-step selection are optional server-side integrations. Migration 004 lets PostgreSQL activate a complete evidence corpus in one transaction. [Architecture and API contracts](docs/ARCHITECTURE.md) · [Classifier and retrieval experiments](docs/classifier-rag-implementation.md)
 
 ## Evaluation
 
-The supplied dataset contains 1,000 synthetic historical tickets, 48 knowledge articles, 100 validation inputs, and 200 test inputs. In the PostgreSQL retrieval evaluation, the local classifier scored **0.994 subcategory macro-F1** on the **171 test tickets with Normal access**. It flagged **23.4%** of those classifications for analyst review.
+On the same 176 accessible synthetic test tickets, subcategory macro-F1 was **0.947 with memory retrieval** and **0.926 with PostgreSQL retrieval**. Both runs routed 138 tickets to the local classifier and 38 to retrieval. Neither accepted a classification automatically. These exposed, authored examples measure regression behavior. Real incident accuracy and analyst time savings require independent evaluation. [Results and reproduction](docs/evaluation-report.md)
 
-The tickets follow templates inspected during development. Production accuracy and time saved by analysts remain open questions. [Evaluation methods, errors, and limitations](docs/evaluation-report.md)
-
-## Project guide
-
-- [Backend](backend/) and [frontend](frontend/) contain the API, web app, and their tests.
-- [Database migrations](db/migrations/) and [supplied data](data/supplied/) support a persistent demo.
-- [Mobile screenshot](screenshots/search-mobile.png) shows the evidence search on a smaller screen.
-- [Project plan](docs/project-plan.md) covers team responsibilities and remaining acceptance work.
-- [Git workflow](docs/git-workflow.md) describes how to contribute changes.
+[Documentation index](docs/README.md) · [Verification record](docs/IMPLEMENTATION_STATUS.md) · [Team handoff](docs/project-plan.md)

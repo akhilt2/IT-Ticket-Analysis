@@ -1,8 +1,10 @@
-"""Render the measured evaluation and worked examples from saved runs."""
+"""Render the archived v1 evaluation and examples from their matching inputs."""
+import csv
+import io
 import json
+from zipfile import ZipFile
 from pathlib import Path
 
-from backend.scripts.import_dataset import load_csv
 
 ROOT=Path(__file__).parents[2]
 
@@ -38,8 +40,10 @@ def render():
         'Live OpenAI accuracy, production confidence calibration, multilingual quality, external load and hosted latency remain unmeasured. A fresh independently labelled challenge set is still needed. No end-to-end latency claim is made from the local analysis timers. An analyst must judge usefulness and permissions before applying any step.', '',
         'Historical handling modes and timestamps are simulated and deliberately do not encode an AI speed benefit. Runtime MTTR uses separately verified events in each session, separates simulated from observed outcomes, and reports unresolved counts. A real counterbalanced analyst exercise is needed to estimate productivity savings.', '',
         'Reproduce with `python -m backend.scripts.evaluate --split validation`, then `--split test`. For the hosted retrieval implementation, set a seeded `DATABASE_URL` and add `--postgres` to both commands. The JSON files in `eval/hosted/` contain per-query results, denominator counts and policy checksums.']
-    (ROOT/'docs/evaluation-report.md').write_text('\n'.join(lines)+'\n')
-    inputs={r['ticket_id']:r for r in load_csv(ROOT/'data/supplied/test_inputs.csv')}
+    (ROOT/'docs/evaluation-report-v1.md').write_text('\n'.join(lines)+'\n')
+    with ZipFile(ROOT/'data/archive/synthetic-v1.zip') as archive:
+        with archive.open('test_inputs.csv') as raw:
+            inputs = {row['ticket_id']: row for row in csv.DictReader(io.TextIOWrapper(raw, encoding='utf-8-sig'))}
     records=test['records']
     examples=[next(r for r in records if r['case_type']=='routine' and not r['abstained']),
               next(r for r in records if r['case_type']=='clarification needed' and r['result']['diagnostics']),
@@ -65,7 +69,7 @@ def render():
         if result['warnings']:
             lines += ['', '**Warnings returned:**', '', *['- '+w for w in result['warnings']]]
         lines += ['', 'The run does not resolve the ticket. Feedback and a verified outcome are separate API events.']
-    (ROOT/'docs/examples.md').write_text('\n'.join(lines)+'\n')
+    (ROOT/'docs/examples-v1.md').write_text('\n'.join(lines)+'\n')
 
 
 if __name__=='__main__':
