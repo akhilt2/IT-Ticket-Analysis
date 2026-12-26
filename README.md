@@ -1,164 +1,52 @@
-<div align="center">
+# Relay — IT ticket analysis and resolution assistant
 
-# Relay — Intelligent IT Ticket Analysis & Resolution Assistant
+Relay helps a support analyst investigate an incident, find relevant history and check whether a documented fix applies. This guide covers the local `codex/balanced-dataset-v2` development checkout.
 
-### Classify incidents, find relevant history, and review source-backed resolution steps in one analyst workspace.
+Consider a VPN connection that comes up while the internal portal keeps timing out. Relay can suggest Network / VPN, find similar incidents, and ask whether the client still lists a previous gateway. When the workspace, version and diagnostic evidence match, it shows the approved procedure with a citation for each step. The analyst records whether the fix worked. [Worked incidents](docs/examples.md)
 
-[![CI](https://github.com/akhilt2/IT-Ticket-Analysis/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/akhilt2/IT-Ticket-Analysis/actions/workflows/ci.yml)
-![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=nextdotjs)
-![FastAPI](https://img.shields.io/badge/FastAPI-Python%203.13-009688?logo=fastapi)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-pgvector-4169E1?logo=postgresql)
+## Try it locally
 
-</div>
-
-## Problem
-
-An IT analyst receiving a new incident must identify its category, find relevant past tickets and knowledge articles, check whether a suggested fix applies, and record the outcome. Similar-looking tickets can still have different causes or unsuccessful prior fixes.
-
-## Solution
-
-Relay brings ticket intake, historical search, classification, diagnostic questions, cited resolution steps, analyst feedback, and outcome tracking into one workspace. It presents uncertain results for review and never executes a remediation or closes a ticket automatically.
-
-### How it works
-
-1. **Create a ticket:** enter the symptom, application, environment, impact, and urgency. Choose an assisted or manual workflow.
-2. **Find evidence:** search knowledge articles and historical incidents available when the ticket was created. Manual tickets can search without model analysis.
-3. **Review the analysis:** a local classifier suggests a category and subcategory. Uncertain cases can use an optional, budgeted OpenAI call. The analyst sees evidence, confidence type, diagnostic questions, and warnings.
-4. **Record the decision:** confirm or correct the classification, rate matches and paths, then separately verify resolution or reopen the ticket. Export the session audit when needed.
-
-## Demo and screenshots
-
-There is **no hosted public demo yet**. Follow [Run locally](#run-locally) to use the synthetic demo. Its in-memory tickets disappear when the backend restarts.
-
-| Ticket analysis and classification review | Knowledge search on mobile |
-| --- | --- |
-| <img src="screenshots/classification-review-desktop.png" alt="Ticket analysis with classification review, diagnostic questions and retrieved evidence" width="600"> | <img src="screenshots/search-mobile.png" alt="Mobile knowledge search with ranked historical tickets and articles" width="260"> |
-
-The screenshots contain synthetic incidents. Some suggested steps remain hidden until an analyst confirms diagnostic clues.
-
-## Features
-
-- **Ticket classification:** local historical-text model, taxonomy validation, evidence agreement, a validation-based confidence gate, and optional structured OpenAI fallback.
-- **Evidence search:** historical tickets and knowledge articles with application, environment, date, status, and support-group filters. Similarity means a candidate, not a confirmed duplicate.
-- **Guarded resolution paths:** reviewed sources, compatible versions, diagnostic confirmation, permission checks, and complete source-cited steps. Missing evidence leads to clarification or escalation.
-- **Analyst review and audit:** confirm or correct a classification, leave feedback, inspect prior analyses, and export the session audit JSON.
-- **Outcome tracking:** separate resolve/reopen events and a descriptive manual-versus-assisted mean time to resolve (MTTR) view.
-- **Repeatable verification:** backend and PostgreSQL tests, browser workflows, and validation/test reports on the supplied synthetic dataset.
-
-## Tech stack and hosting
-
-| Layer | Implemented technology | Hosting plan |
-| --- | --- | --- |
-| Frontend | Next.js 16, React 19, TypeScript, Tailwind CSS 4, local shadcn-style components | Cloudflare Pages static export |
-| API | Python 3.13, FastAPI, Pydantic, Uvicorn | Render web service |
-| Data and search | PostgreSQL, full-text search, optional pgvector, versioned SQL migrations | Supabase PostgreSQL |
-| Classification | Local multinomial Naive Bayes; optional OpenAI Structured Outputs | API-side processing on Render |
-| Sessions | Short-lived bearer tokens scoped to a synthetic demo workspace | Stored by the API in PostgreSQL |
-| CI | GitHub Actions, pytest, Next.js build, Playwright | GitHub Actions |
-
-Hosting files and instructions are ready, but this repository does not claim a provisioned Cloudflare, Render, or Supabase deployment. OpenAI is optional and disabled by default. The exact BoardUI resource has not been identified, so the working interface uses local shadcn-style components.
-
-## Architecture
-
-```mermaid
-flowchart LR
-    Analyst[IT analyst] --> Web[Next.js static frontend<br/>Cloudflare Pages]
-    Web -->|Bearer session and idempotency key| API[FastAPI<br/>Render]
-    API --> DB[(PostgreSQL and pgvector<br/>Supabase)]
-    API --> Search[Filter and rank historical tickets<br/>and knowledge articles]
-    Search --> DB
-    Search --> Analysis[Classification, diagnostics,<br/>source-checked resolution paths]
-    Analysis --> API
-    API -. optional budgeted classification .-> OpenAI[OpenAI API]
-    API --> Review[Feedback, audit,<br/>resolve and reopen events]
-    Review --> DB
-```
-
-The browser never receives the database password or OpenAI key. The API validates inputs, scopes records to a demo session, and stores the original analysis alongside later review events. See [the full architecture](docs/ARCHITECTURE.md) and [classification design](docs/HYBRID_CLASSIFICATION.md).
-
-## Data and evaluation
-
-The supplied synthetic dataset contains **1,000 historical tickets, 48 knowledge articles, 100 validation inputs, and 200 test inputs**. The local classifier trains only on eligible resolved historical tickets available at intake time. Validation labels inform its confidence policy; test labels are used for scoring, not prediction.
-
-On the 171 Normal-access test inputs scored with PostgreSQL retrieval, subcategory macro-F1 was **0.994** and **23.4%** of classifications required review. These are results on templated synthetic data that has been inspected during development; they do not establish production accuracy or real-world time savings. No live OpenAI quality comparison has been run. See the [evaluation report](docs/evaluation-report.md) for denominators, retrieval metrics, errors, and limitations.
-
-## Run locally
-
-You need **Python 3.13** and **Node.js 22 or newer**. From the repository root, start the disposable demo backend:
+Use Python 3.13 and Node.js 22 or newer. Start in the root of this checkout, which contains the v2 corpus and classifier.
 
 ```bash
-git clone https://github.com/akhilt2/IT-Ticket-Analysis.git
-cd IT-Ticket-Analysis
-python -m venv .venv
+python3.13 -m venv .venv
 source .venv/bin/activate
-pip install -r backend/requirements.lock
-APP_MODE=demo uvicorn backend.ticket_api.main:create_app --factory --host 127.0.0.1 --port 8000
+python -m pip install -r backend/requirements.lock
+APP_MODE=demo DATABASE_URL= OPENAI_API_KEY= uvicorn backend.ticket_api.main:create_app --factory --host 127.0.0.1 --port 8000
 ```
 
-In another terminal, start the frontend:
+In a second terminal at the same repository root, start the frontend.
 
 ```bash
-cd IT-Ticket-Analysis/frontend
+cd frontend
 npm ci
 cp .env.example .env.local
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000), start a demo session, and create a ticket. API documentation is at [http://localhost:8000/docs](http://localhost:8000/docs). For persistent local PostgreSQL, migrations, seeding, and cloud setup, follow [DEPLOYMENT.md](docs/DEPLOYMENT.md).
+Open [Relay](http://localhost:3000), start a demo session and choose **New ticket**. Try an assisted ticket for Corporate Workspace, version 5.2, in production. Enter “Private sites are unreachable. VPN-201.” Analyze the ticket, answer the gateway question, and inspect the cited steps before recording feedback or a verified outcome. The in-memory API clears sessions and tickets on restart. [Persistent setup and API configuration](docs/DEPLOYMENT.md)
 
-### Environment variables
+## Inside the workspace
 
-| Variable | Where | Purpose |
-| --- | --- | --- |
-| `APP_MODE=demo` | Backend | Explicitly selects disposable in-memory storage for the quick start. |
-| `DATABASE_URL` | Backend | Required for persistent PostgreSQL and hosted mode; keep it server-side. |
-| `CORS_ORIGINS` | Backend | Exact allowed frontend origins; defaults to `http://localhost:3000`. |
-| `NEXT_PUBLIC_API_BASE_URL` | Frontend | Public API origin; the example uses `http://localhost:8000`. |
-| `OPENAI_API_KEY` | Backend, optional | Enables the server-side provider; never put it in the frontend. |
-| `ENABLE_OPENAI_CLASSIFICATION`, `OPENAI_CLASSIFICATION_MODEL`, `CLASSIFICATION_DAILY_TOKEN_BUDGET` | Backend, optional | Together enable bounded OpenAI classification after migration 003. |
-| `ENABLE_EMBEDDINGS`, `ENABLE_OPENAI_RESOLUTIONS` | Backend, optional | Separate paid features; both default to `false`. |
+The queue, intake form, knowledge search and resolution metrics share one browser route. Manual tickets support evidence search without running classification. Analyst corrections remain separate from the original prediction in the audit export.
 
-Use [backend/.env.example](backend/.env.example) and [frontend/.env.example](frontend/.env.example) as configuration references. Do not commit real credentials.
+![Resolution metrics showing manual and assisted outcomes in a synthetic session](screenshots/metrics-desktop.png)
 
-## Project structure
+Inspect the full [desktop classification review](screenshots/classification-review-desktop.png), [mobile classification review](screenshots/classification-review-mobile.png), and [mobile evidence search](screenshots/search-mobile.png). These captures come from the local browser tests.
 
-```text
-backend/
-  ticket_api/       FastAPI routes, analysis, classification, provider, storage
-  scripts/          Import, migration, seed, calibration, evaluation, reports
-  data/             Taxonomy, confidence policy, normalized synthetic evidence
-  tests/            Unit and PostgreSQL integration tests
-frontend/
-  src/app/          Next.js workspace
-  src/components/   UI and classification review
-  e2e/              Playwright workflows
-db/migrations/      Versioned PostgreSQL and pgvector schema
-data/supplied/      Original supplied synthetic CSVs
-eval/hosted/        Reproducible validation and test reports
-docs/               Architecture, deployment, requirements and handoff
-render.yaml         Render service blueprint
-```
+## How it works
 
-## Challenges and lessons
-
-- **Avoiding future-data leakage:** historical evidence and training records are cut off at the ticket's intake time; validation and test labels are kept out of prediction.
-- **Handling confident mistakes:** local confidence is checked against validation observations and retrieved evidence. Uncertain cases remain visible for analyst review, and model self-reported confidence never approves itself.
-- **Keeping recommendations traceable:** the API copies complete steps from applicable reviewed sources, with exact citations. A model cannot add an operational command or skip a prerequisite.
-
-## Team and next steps
-
-The five-person ownership plan assigns roles rather than inventing teammates' names:
-
-| Role | Responsibility |
+| Component | Responsibility |
 | --- | --- |
-| M1 | Frontend design, responsive UI, Cloudflare Pages, BoardUI identification |
-| M2 | Frontend/API integration, error states, browser QA |
-| M3 | FastAPI contracts, sessions, lifecycle, Render runtime |
-| M4 | Classification, retrieval, evidence gates, optional model integration |
-| M5 | Dataset, Supabase schema, seeding, evaluation |
+| Next.js static frontend | Sends ticket and review requests to FastAPI using a session token and idempotency keys. |
+| Frozen Naive Bayes classifier | Scores the intake title and description. Its snapshot covers 912 eligible historical tickets across 19 of the 20 labels. Every suggestion requires review. |
+| Evidence retrieval | Searches the active corpus of 1,000 historical tickets and 178 workspace-specific KB records. Memory uses BM25 and PostgreSQL uses full-text search under the current lexical policy. |
+| Resolution and outcomes | Checks source applicability, diagnostics and permissions before returning cited steps. Records feedback, verification and reopening independently. |
 
-See [the handoff plan](docs/project-plan.md) for acceptance work. Before a hosted demonstration, the team needs to assign names, provision and connect the three cloud services, run the hosted acceptance flow, and select an OpenAI model and budget if paid features are desired. Enterprise identity, retention policy, an independently labelled challenge set, and a human MTTR study remain future work.
+OpenAI classification and source-step selection are optional server-side integrations. Migration 004 lets PostgreSQL activate a complete evidence corpus in one transaction. [Architecture and API contracts](docs/ARCHITECTURE.md) · [Classifier and retrieval experiments](docs/classifier-rag-implementation.md)
 
-## Contributing
+## Evaluation
 
-Use a personal branch, run the relevant backend and frontend checks, and open a pull request for review. Keep commit messages clear and sign commits with `git commit -S`. See [the Git workflow](docs/git-workflow.md) and [verification commands](docs/DEPLOYMENT.md#verification-commands). No license file has been added; reuse terms should be agreed by the team before public distribution.
+On the same 176 accessible synthetic test tickets, subcategory macro-F1 was **0.947 with memory retrieval** and **0.926 with PostgreSQL retrieval**. Both runs routed 138 tickets to the local classifier and 38 to retrieval. Neither accepted a classification automatically. These exposed, authored examples measure regression behavior. Real incident accuracy and analyst time savings require independent evaluation. [Results and reproduction](docs/evaluation-report.md)
+
+[Documentation index](docs/README.md) · [Verification record](docs/IMPLEMENTATION_STATUS.md) · [Team handoff](docs/project-plan.md)

@@ -1,6 +1,6 @@
 # Intelligent IT Ticket Assistant — implemented architecture
 
-Updated 10 December 2026. Five-person team. This document describes the code in `akhilt2/IT-Ticket-Analysis`, branch `akhil`. Hosting configuration is included; cloud services have not been provisioned from this workspace.
+Verified against the local `codex/balanced-dataset-v2` working tree on 26 December 2026. The [verification record](IMPLEMENTATION_STATUS.md) covers the API, static frontend and disposable PostgreSQL database.
 
 ## Product and scope
 
@@ -15,47 +15,43 @@ The problem statement defines FR-01 through FR-09. Next.js, Render, Cloudflare, 
 | Interface | Next.js 16, React 19, TypeScript, Tailwind 4, local shadcn-style button/input primitives using Radix Slot and CVA | Cloudflare Pages static export |
 | API | FastAPI, Pydantic 2, Uvicorn, Python 3.13 | Render Python web service |
 | Persistence | PostgreSQL with psycopg connection pool; versioned SQL migrations | Supabase PostgreSQL |
-| Retrieval | PostgreSQL full-text search and optional pgvector cosine ranking, reciprocal-rank fusion | Same Supabase database |
-| AI | Local Naive Bayes classifier, validation-bin confidence, selective structured OpenAI classification; optional source-step selection | Server-side API calls from Render |
+| Retrieval | Corpus-bound lexical policy, with optional dense or fused pgvector ranking | Same Supabase database |
+| AI | Frozen Naive Bayes snapshot, uncalibrated suggestions, selective structured OpenAI classification; optional source-step selection | Server-side API calls from Render |
 | Embeddings | Optional `text-embedding-3-small`, explicitly 1,536 dimensions | Stored in pgvector |
 | No-key behavior | Extractive source steps with visible degraded mode and human-review requirement | No model call |
 | Baseline/evaluation | Historical-only word-count Naive Bayes baseline and deterministic scoring scripts | Local development / CI |
 | Verification | pytest, real PostgreSQL tests, Next build/typecheck, Playwright desktop/mobile workflows | GitHub Actions and local tooling |
 
-BoardUI is still an unidentified user-selected design resource. No guessed package is installed and no BoardUI integration is claimed. Its exact URL/package is needed to incorporate it. The implemented UI works independently.
+The [workspace](../frontend/src/app/page.tsx) owns the queue, new-ticket form, knowledge search and metrics views on the same route. The [typed client](../frontend/src/lib/api.ts) sends session-scoped requests. [ClassificationReview](../frontend/src/components/classification-review.tsx) records analyst decisions separately from the saved prediction.
 
-Cloudflare Pages serves `frontend/out`. The application uses a fixed route with client state and fetches FastAPI directly. There are no Next.js server actions, API routes, server sessions or SSR requirements. If the product later needs those features, assess Cloudflare Workers separately. [Next.js static export](https://nextjs.org/docs/app/guides/static-exports), [Cloudflare Pages guide](https://developers.cloudflare.com/pages/framework-guides/nextjs/deploy-a-static-nextjs-site/).
+The Cloudflare build exports `frontend/out`. The application uses a fixed route with client state and fetches FastAPI directly. There are no Next.js server actions, API routes, server sessions or SSR requirements. If the product later needs those features, assess Cloudflare Workers separately. [Next.js static export](https://nextjs.org/docs/app/guides/static-exports), [Cloudflare Pages guide](https://developers.cloudflare.com/pages/framework-guides/nextjs/deploy-a-static-nextjs-site/).
 
 ## Architecture and flow
 
 ```mermaid
 flowchart TD
-    User[Support analyst] --> UI[Next.js static frontend on Cloudflare]
-    UI -->|Opaque bearer session + idempotency key| API[FastAPI on Render]
-    API --> Validate[Validate and redact intake]
-    Validate --> Scope[Establish session and evidence access]
-    Scope --> Retrieve[Filter history and KB before ranking]
-    Retrieve <--> DB[(Supabase PostgreSQL + pgvector)]
-    Retrieve --> Gate[Check article approval, version, diagnostic clue and permission]
-    Gate --> AI[Optional model selects existing source IDs and step sequences]
-    AI --> Check[Validate complete source steps and exact excerpts]
-    Check --> Result[Review / clarify / escalate]
+    User[Support analyst] --> UI[Static Next.js workspace at /]
+    UI --> API[FastAPI session and ticket routes]
+    API --> Analyze[Analyzer]
+    Artifact[Frozen classifier JSON] --> Classify[Score intake title and description]
+    Analyze --> Classify
+    Classify -->|Category hint| Search[Filter and rank eligible evidence]
+    Search <--> Store[(In-memory corpus or active PostgreSQL snapshot)]
+    Search --> Gate[Check source version, diagnostic answer and permissions]
+    Gate --> Result[Cited steps or clarification or escalation]
+    Classify -. Optional bounded fallback .-> Provider[OpenAI]
+    Provider -. Validated suggestion .-> Result
     Result --> UI
-    Result --> DB
-    UI --> Feedback[Feedback events]
-    UI --> Outcome[Verified resolve / reopen events]
-    Feedback --> DB
-    Outcome --> DB
-    DB --> Reports[Scoped audit and MTTR]
-    Reports --> UI
+    UI --> Events[Classification review, feedback and verified outcomes]
+    Events --> Store
 ```
 
-1. `POST /sessions` issues a random token; only its SHA-256 digest and expiry are stored. Tokens last 24 hours and isolate each demo workspace. This is not enterprise identity management.
+1. `POST /api/v1/sessions` issues a random token; only its SHA-256 digest and expiry are stored. Tokens last 24 hours and isolate each demo workspace. This is not enterprise identity management.
 2. Ticket intake is validated, redacted and saved with a server-generated UUID and UTC creation timestamp. The browser never provides its own session scope or cohort-changing update.
 3. Analysis retrieves only demo-visible evidence available at the ticket's original creation time. Known application/environment cannot be overridden by analysis filters.
-4. Full-text and optional vector ranks are fused. Up to five KB and five historical results are returned. Ranking scores are not calibrated probabilities. Similarity alone never confirms a duplicate.
+4. The current validation-selected policy uses lexical search and a candidate limit of five. Dense and fused retrieval require compatible embeddings. Up to five KB and five historical results are returned. Ranking scores are not calibrated probabilities. Similarity alone never confirms a duplicate.
 
-Classification runs independently: available historical text trains the local model; a versioned validation policy and evidence agreement determine whether an OpenAI call is needed. Structured classifications are taxonomy/evidence checked. Uncalibrated model results require analyst review. Daily classification reservations are shared through PostgreSQL. See [classification design and measured limitations](HYBRID_CLASSIFICATION.md).
+The classifier loads once at startup. A preliminary category can influence ranking, and eligible evidence can supply a suggestion when the model has no scores. The active artifact has no acceptance threshold. Structured classifications are taxonomy/evidence checked. Uncalibrated model results require analyst review. Daily classification reservations are shared through PostgreSQL. See [classification design and measured limitations](HYBRID_CLASSIFICATION.md).
 
 5. Article eligibility requires Approved/current review status, exact compatible application version, and a confirmed diagnostic clue. Medium-risk/service-owner steps are escalated. Failed historical attempts and workarounds are displayed as outcome warnings, never promoted into durable fixes.
 6. The optional model selects retrieved source IDs and step indexes. The server requires the complete original step sequence and copies the source text itself. A model cannot introduce a command or omit prerequisites. Low model self-confidence or insufficient evidence suppresses recommendations.
@@ -65,22 +61,11 @@ Classification runs independently: available historical text trains the local mo
 
 ## Supplied data and training boundaries
 
-The supplied `IT_ticket_synthetic_dataset.zip` is imported using an explicit member allowlist. Its original CSVs and README are in `data/supplied/`; normalized runtime records are in `backend/data/supplied/`.
+The [dataset builder](../backend/scripts/build_dataset_v2.py) reads the v1 archive and authored v2 language files. The four fictional workspaces share a taxonomy of six categories and 20 subcategories. The three raw splits contain 1,000 historical, 100 validation and 200 test tickets. Only historical incidents and KB records enter the search corpus.
 
-| Data | Count | Use |
-| --- | ---: | --- |
-| Historical tickets | 1,000 | Searchable history; classifier baseline training |
-| Validation inputs | 100 | Validate the fixed policy before test scoring |
-| Test inputs | 200 | Held-out scoring with the same policy checksum |
-| Knowledge articles | 48 | 36 Approved, 4 Draft, 8 Deprecated; access/version gates still apply |
-| Taxonomy | 6 categories, 20 subcategories | Supplied labels; unknown remains possible |
-| Reviewer evaluation keys | 300 | Scoring only, never a model/prediction input |
+The [runtime manifest](../backend/data/supplied/manifest.json) counts 1,178 sources. Of these, 178 are workspace-specific KB records derived from 48 original articles (130 Approved, 16 Draft and 32 Deprecated). Access, time and known applicability constrain retrieval before candidate limits. An analyst can reject a diagnostic clue to exclude that source on the next analysis.
 
-The runtime source set contains exactly 1,000 historical records and 48 articles. No validation or test ticket is indexed. Restricted records are excluded before retrieval/display; Normal-only queries are scored in the public-demo evaluation. Historical availability is `resolved_at`, not creation time. KB availability uses its supplied review date. KB is environment-neutral; ticket environment filters still apply. A ticket-status filter affects historical tickets, because article approval is a separate concept.
-
-The importer does not expose held-out categories, causes, duplicate group IDs, reviewer answers or outcome timestamps to prediction. All historical outcomes, approvals, people-free reports and timing fields are simulated. `Resolved` does not imply `resolution_success=true`; historical notes are evidence only. In this supplied corpus, recommendation steps come from applicable Approved KB articles.
-
-Classifier training uses only Normal, Historical, Resolved rows available at intake. Local probabilities are adjusted using validation-bin observations only after the calibration timestamp and only for a matching corpus/taxonomy. Earlier evaluation tickets stay uncalibrated. The original baseline remains a separate comparison; a historical-only snapshot is written under ignored `backend/artifacts/` for inspection. Validation labels calibrate confidence; test labels and reviewer answers never enter the predictor. The temporal availability assumption for validation annotations is documented in the classification design.
+The [frozen classifier](../backend/ticket_api/frozen_classifier.py) uses title and description. Its 912 eligible historical rows cover 19 labels. It abstains when the artifact postdates intake or its corpus fingerprint differs from the active corpus. The nine independent, time-eligible validation labels were insufficient to set an acceptance threshold. Logistic regression and SVM are offline experiments. [Training and retrieval results](classifier-rag-implementation.md)
 
 ## Persistence and API contracts
 
@@ -93,6 +78,7 @@ Classifier training uses only Normal, Historical, Resolved rows available at int
 | `outcomes` | Resolve/reopen event, verification note, simulated flag and time |
 | `idempotency` | Session/key, request fingerprint, original response |
 | `evidence_sources` | Versioned source JSON, tsvector, optional vector/model |
+| `evidence_corpora`, `active_evidence_corpus` | Migration 004 records corpus versions and the active pointer. Seeding validates the staged source count and switches the pointer in one transaction. |
 | `schema_migrations` | Applied migration name and checksum |
 | `classification_budgets` | Shared daily conservative token reservations, committed independently of analysis writes |
 
@@ -137,7 +123,7 @@ MTTR is the mean of latest verified resolution minus original ticket creation fo
 - The PostgreSQL `ticket_api` role can perform application CRUD and read evidence, but cannot modify schema/evidence. Browser `anon`/`authenticated` roles have no access. API ownership checks enforce the demo-session boundary; the server role itself is trusted.
 - Regex masking is best effort. This deployment is for synthetic/deidentified demonstration data. Real enterprise use needs verified identity/RBAC, retention management, rate limits, monitoring and organizational data review.
 - Session access expires after 24 hours; expiry does not automatically delete audit rows. Set an agreed retention policy before long-term hosting. Clearing browser storage loses that session's token.
-- Local validation-bin estimates apply only to the synthetic corpus. No production-calibrated confidence, guaranteed latency, free API usage or automatic correctness is claimed. OpenAI self-confidence remains uncalibrated; resolution output is bounded by source selection.
+- The frozen baseline returns uncalibrated scores on the synthetic corpus. No production-calibrated confidence, guaranteed latency, free API usage or automatic correctness is claimed. OpenAI self-confidence remains uncalibrated; resolution output is bounded by source selection.
 
 ## Five-person ownership
 
@@ -145,12 +131,12 @@ Names for the five roles can be assigned by the team; existing personal branches
 
 | Member | Main ownership | Files / handoff | Acceptance evidence |
 | --- | --- | --- | --- |
-| M1 — UI and Cloudflare | Design, responsive layout, component styling, BoardUI identification, frontend deploy | `frontend/src/app`, `components/ui`, static hosting | Accessible desktop/mobile layout and correct public API URL |
+| M1 — UI and Cloudflare | Design, responsive layout, component styling, frontend deploy | `frontend/src/app`, `components/ui`, static hosting | Accessible desktop/mobile layout and correct public API URL |
 | M2 — Integration and QA | Typed API client, feedback/outcome/audit flows, error states, browser tests | `frontend/src/lib`, `frontend/e2e` | Full assisted/manual flows against the API |
 | M3 — API and Render | Schemas, sessions, idempotency, lifecycle, metrics, runtime database access | `backend/ticket_api/main.py`, `models.py`, `storage.py`, `render.yaml` | Isolation, concurrency, persistence and outcome tests |
 | M4 — AI and retrieval | Ranking, baseline, provider, evidence/diagnostic/version gates, priority | `analysis.py`, `baseline.py`, `provider.py`; SQL ranking with M3 | Supported complete steps or explicit abstention; no invented actions |
 | M5 — Data, Supabase and evaluation | Import, migration, source reviews, split integrity, scoring, examples | `backend/scripts`, `backend/data`, `data/supplied`, `db`, `eval` | Reproducible validation/test reports and migration checks |
 
-M3/M5 review schema changes together; M3/M2 review API changes; M4/M5 review data and policy changes. All members own tests for their changes. Follow `docs/git-workflow.md`: personal branches → `working` → verified `main`. Every commit in this implementation uses `git commit -S`.
+M3/M5 review schema changes together; M3/M2 review API changes; M4/M5 review data and policy changes. All members own tests for their changes. Follow `docs/git-workflow.md`: personal branches → `working` → verified `main`.
 
 For setup and hosting, see [DEPLOYMENT.md](DEPLOYMENT.md). For measured results and worked examples, see [evaluation-report.md](evaluation-report.md) and [examples.md](examples.md). Historical proposals remain available with their old assumptions clearly marked.

@@ -1,5 +1,7 @@
 # Decision register — how we justify the solution
 
+Historical design record. For the current implementation and measurements, see the [architecture](ARCHITECTURE.md) and [evaluation](evaluation-report.md).
+
 **Status:** proposed decisions under a four-hour constraint. Fill the evidence column with actual results after implementation. No performance claim is established by this document.
 
 ## Decision method

@@ -41,4 +41,4 @@ No scores or time savings have been measured yet. All dataset sizes, acceptance 
 - [Four-hour execution and deployment roadmap](execution-roadmap.md)
 - [Decision register and presentation rationale](decision-register.md)
 
-The proposal derives requirements from the supplied `ITTicketAnalysis&Resolution_AIEngineer_Usecase1.docx`. The source document is not copied into the public repository. The prior seven-day assumption has been replaced by the team's four-hour constraint. Product code and infrastructure changes begin only in the implementation phase.
+The proposal derives requirements from the supplied `ITTicketAnalysis&Resolution_AIEngineer_Usecase1.docx`. The [source brief](ITTicketAnalysis%26Resolution_AIEngineer_Usecase1.docx) is included in this checkout. The prior seven-day assumption has been replaced by the team's four-hour constraint. Product code and infrastructure changes begin only in the implementation phase.

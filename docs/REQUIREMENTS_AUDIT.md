@@ -4,7 +4,7 @@ Baseline: `4dfec7e`. Reviewed application modules, API, Streamlit UI, ingestion,
 
 | Requirement | Existing evidence / gap | Implementation response |
 | --- | --- | --- |
-| FR-01 | `app/pipeline.py` guesses priority from text and defaults unknowns to Inquiry; confidence mixes incompatible signals | Historical text classifier with validation-bin confidence, selective structured OpenAI fallback, taxonomy checks, explicit impact/urgency policy and analyst confirmation/correction |
+| FR-01 | `app/pipeline.py` guesses priority from text and defaults unknowns to Inquiry; confidence mixes incompatible signals | Frozen historical-text classifier with mandatory review on v2, selective structured OpenAI fallback, taxonomy checks, explicit impact/urgency policy and analyst confirmation/correction |
 | FR-02 | `app/retriever.py` uses local Chroma/BM25; pipeline marks same-category similarity as duplicate | PostgreSQL full-text + pgvector with source filters; only possible duplicates, never confirmation |
 | FR-03/04 | `app/validator.py` validates a quote anywhere in a path but accepts arbitrary unrelated steps; KB has no review/version metadata | Eligible versioned sources and per-step evidence; extractive approved steps to avoid unsupported generated actions |
 | FR-05 | Escalated pipeline results can still contain paths; fallback may use weak KB matches | Explicit recommendation gating; clear insufficient/provider-unavailable states |
@@ -23,4 +23,4 @@ Streamlit, local Chroma/SQLite, automatic local UI fallback, CPU reranking and m
 
 ## Integration choices
 
-The legacy app and tests remain available in the upstream reference repository for comparison. Add a separately named `backend.ticket_api` package, a Next.js static-export frontend, versioned SQL migrations, seed/evaluation commands and Render configuration. PostgreSQL is mandatory in hosted mode; an explicit in-memory demo mode is for local tests only and is visibly labelled. No cloud credentials or provider access are assumed. BoardUI resource is pending; use local shadcn-style primitives without claiming BoardUI integration.
+The legacy app and tests remain available in the upstream reference repository for comparison. This branch includes a separately named `backend.ticket_api` package, a Next.js static-export frontend, versioned SQL migrations, seed/evaluation commands and Render configuration. PostgreSQL is mandatory in hosted mode; an explicit in-memory demo mode is for local development and tests and is visibly labelled. No cloud credentials or provider access are assumed. The local v2 frontend uses its own button, input and classification-review components. The [implemented architecture](ARCHITECTURE.md) describes the serving path and the [verification record](IMPLEMENTATION_STATUS.md) covers the current branch.

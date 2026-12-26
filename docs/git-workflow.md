@@ -14,23 +14,22 @@ akhil ─────┘
 ```
 
 GitHub has one repository default branch. Each developer uses their personal
-branch as the checked-out branch in their own clone. Deployment configuration
-will target `main` when an application and hosting service are set up.
+branch as the checked-out branch in their own clone. The Render blueprint targets `main`. Local v2 work is on `codex/balanced-dataset-v2`.
 
 ## First-time setup
 
 Devyansh:
 
 ```bash
-git clone --branch devyansh https://github.com/devyanshnandeshwar/hcltech.git
-cd hcltech
+git clone --branch devyansh https://github.com/akhilt2/IT-Ticket-Analysis.git
+cd IT-Ticket-Analysis
 ```
 
 Akhil:
 
 ```bash
-git clone --branch akhil https://github.com/devyanshnandeshwar/hcltech.git
-cd hcltech
+git clone --branch akhil https://github.com/akhilt2/IT-Ticket-Analysis.git
+cd IT-Ticket-Analysis
 ```
 
 Akhil needs collaborator write access to push his branch.
@@ -79,6 +78,4 @@ intact and use ordinary pushes.
 ## Release to hosting
 
 Test the combined features on `working`, then open a pull request with base
-`main` and head `working`. Review and merge the verified release. Configure the
-hosting service to deploy `main` when hosting is added. The application, build
-checks, and hosting configuration have not been created yet.
+`main` and head `working`. Review and merge the verified release. The [Render blueprint](../render.yaml) enables deployment on commits to main. Check that the release includes migration 004 and the matching classifier and corpus before promoting v2.

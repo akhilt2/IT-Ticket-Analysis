@@ -1,5 +1,7 @@
 # Architecture alignment implementation plan
 
+Historical design record. For the current implementation and measurements, see the [architecture](../../ARCHITECTURE.md) and [evaluation](../../evaluation-report.md).
+
 Goal: implement the agreed Next.js/FastAPI/Supabase product and missing FR-01–09 behaviors while retaining useful legacy reference code.
 Architecture: Next.js static client on Cloudflare Pages; versioned FastAPI routes on Render; PostgreSQL/pgvector source retrieval and lifecycle storage. Legacy Streamlit/Chroma code remains non-production reference.
 Spec: the conversation's approved architecture and docs/REQUIREMENTS_AUDIT.md. User explicitly requested implementation and continued after scope was described.

@@ -1,5 +1,7 @@
 # Hybrid classification implementation record
 
+Historical design record. For the current implementation and measurements, see the [architecture](../../ARCHITECTURE.md) and [evaluation](../../evaluation-report.md).
+
 User approved implementation of the proposed hybrid approach after reviewing the plan. ECC evaluation and cost-control guidance was applied. No live paid API invocation or cloud rollout is included in this checkpoint.
 
 ## Acceptance criteria and work

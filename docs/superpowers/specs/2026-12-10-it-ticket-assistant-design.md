@@ -1,5 +1,7 @@
 # Intelligent IT Ticket Assistant — proposed architecture
 
+Historical design record. For the current implementation and measurements, see the [architecture](../../ARCHITECTURE.md) and [evaluation](../../evaluation-report.md).
+
 **Status:** design submission proposal, 10 December 2026. Four-hour implementation constraint; two developers. This document defines the hackathon system and separately identifies later production work. See the [submission overview](../../solution-plan.md).
 
 ## 1. Product and alternatives
